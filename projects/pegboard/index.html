@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pegboard Dashboard – Modular Widget Workspace – EXIST</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+/* ====== Base styles ====== */
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0f172a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.3);
+      --card-radius: 16px;
+      --max-width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ====== Navbar ====== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.6), transparent);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .nav-brand {
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      position: relative;
+      padding-bottom: 0.15rem;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* ====== Hero section ====== */
+    section {
+      padding: 4rem 0;
+    }
+
+    #hero {
+      padding-top: 3rem;
+      padding-bottom: 4rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 3vw + 1rem, 3rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.15rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .hero-actions{
+  display: flex;
+  flex-direction: column;   /* 两行 */
+  align-items: flex-start;
+  gap: 1.25rem;
+}
+
+.hero-action-row{
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.hero-action-note{
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* ===== Small warning/tooltip icon after Live Demo ===== */
+.demo-hint{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(56,189,248,0.35);
+  background: rgba(56,189,248,0.08);
+  color: rgba(229,231,235,0.9);
+  font-size: 12px;
+  line-height: 1;
+  cursor: help;
+  position: relative;
+  transform: translateY(-1px);
+}
+
+.demo-hint::after{
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,0.25);
+  background: rgba(15,23,42,0.98);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.demo-hint:hover::after,
+.demo-hint:focus::after{
+  opacity: 1;
+}
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-main);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, #38bdf8, #0ea5e9);
+      color: #0b1220;
+      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 24px 60px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-ghost {
+      border-color: var(--border-subtle);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .hero-badge{
+  border-radius: 12px;                 /* 不再是999px那种“按钮感” */
+  padding: 0.12rem 0.55rem;            /* 更紧凑 */
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(56,189,248,0.28);
+  background: rgba(56,189,248,0.06);
+  color: rgba(229,231,235,0.78);
+}
+
+.section-eyebrow{
+  color: var(--accent) !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ===== Make action buttons look more like real CTAs ===== */
+.hero-actions{ 
+  gap: 0.9rem; 
+  margin-top: 1.05rem; 
+}
+
+.btn{
+  padding: 0.72rem 1.35rem;            /* 更大 */
+  font-size: 0.95rem;
+  font-weight: 650;
+  border-radius: 16px;                 /* 改成“按钮圆角”，和tag区分 */
+}
+
+.btn-ghost{
+  border-color: rgba(56,189,248,0.22);
+  background: rgba(15,23,42,0.55);
+  color: rgba(229,231,235,0.78);
+}
+
+.btn-ghost:hover{
+  border-color: rgba(56,189,248,0.55);
+  background: rgba(15,23,42,0.9);
+  color: rgba(229,231,235,0.92);
+}
+
+.two-col{
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1.1rem;
+}
+
+    .hero-aside {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(96, 165, 250, 0.2), transparent 60%),
+                  rgba(15, 23, 42, 0.95);
+      padding: 1.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow:
+        0 18px 50px rgba(15, 23, 42, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-aside-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .hero-aside-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .hero-aside-list li {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+      padding: 0.35rem 0;
+    }
+
+    .hero-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.3rem;
+      background: radial-gradient(circle at center, #f97316, #e11d48);
+    }
+
+    /* ====== Section headings ====== */
+    .section-heading {
+      margin-bottom: 2rem;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* ====== Projects ====== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .projects-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .project-card {
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.92));
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 1.25rem 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .project-tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .project-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .project-summary {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .project-list {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.2rem;
+    }
+
+    .project-list li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.15rem 0;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .project-tech {
+      color: var(--text-muted);
+    }
+
+    .project-links {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .link-chip {
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.98);
+      transition: all 0.18s ease;
+    }
+
+    .link-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    /* ====== About / Skills ====== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.6fr);
+      gap: 2.25rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 800px) {
+      .about-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .about-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .skills-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .skills-heading {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .skills-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .skills-tag {
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ====== Contact & Footer ====== */
+    .contact-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.96);
+      padding: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .contact-list {
+      list-style: none;
+      margin-top: 0.7rem;
+    }
+
+    .contact-list li {
+      padding: 0.25rem 0;
+      font-size: 0.9rem;
+    }
+
+    .contact-link {
+      color: var(--accent);
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      padding: 1.5rem 0 2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+
+    /* ====== Project page extras ====== */
+    .breadcrumbs {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 1.1rem;
+    }
+    .breadcrumbs a {
+      color: var(--accent);
+    }
+    .breadcrumbs a:hover {
+      text-decoration: underline;
+    }
+
+    .project-hero {
+      padding-top: 2.2rem;
+      padding-bottom: 3.2rem;
+    }
+
+    .project-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .project-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .project-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .project-kicker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, #38bdf8, #0ea5e9);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+    }
+
+    .project-title-xl {
+      font-size: clamp(2.1rem, 2.4vw + 1rem, 2.8rem);
+      font-weight: 750;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .project-lead {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+      max-width: 62ch;
+    }
+
+    .quickfacts-card {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), transparent 58%),
+                  rgba(15, 23, 42, 0.95);
+      padding: 1.35rem;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.85);
+    }
+
+    .quickfacts-title {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .quickfacts-list {
+      list-style: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .quickfacts-list li {
+      padding: 0.35rem 0;
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .quickfacts-list li:last-child { border-bottom: none; }
+
+    .q-label {
+      color: rgba(229, 231, 235, 0.85);
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .content-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.94);
+      padding: 1.25rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .bullets {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.2rem;
+    }
+    .bullets li {
+      padding: 0.35rem 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .callout {
+      border-radius: 14px;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 0.9rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 900px) {
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .shot {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.25));
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(156, 163, 175, 0.9);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .mini-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .mini-nav a {
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      transition: all 0.18s ease;
+    }
+
+    .mini-nav a:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+  
+    /* ===== Floating left nav (desktop) ===== */
+    .float-nav{
+      position: fixed;
+      top: 110px; /* avoid sticky navbar */
+      left: max(16px, calc((100vw - var(--max-width)) / 2 - 220px));
+      width: 200px;
+      z-index: 50;
+
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.75);
+      padding: 0.9rem;
+    }
+
+    .float-nav-title{
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .float-nav a{
+      display: block;
+      padding: 0.5rem 0.7rem;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+      background: rgba(2, 6, 23, 0.18);
+      margin: 0.45rem 0;
+      font-size: 0.86rem;
+      transition: all 0.18s ease;
+    }
+
+    .float-nav a:hover{
+      border-color: rgba(56, 189, 248, 0.55);
+      color: rgba(229,231,235,0.92);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    @media (min-width: 1100px){
+      .mini-nav{ display: none; }
+    }
+    @media (max-width: 1099px){
+      .float-nav{ display: none; }
+    }
+
+/* ===== Gallery carousel ===== */
+.carousel{
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.78));
+  overflow: hidden;
+
+  /* one place to control the media height */
+  --carousel-media-h: clamp(300px, 42vw, 560px);
+}
+
+.carousel-stage{
+  position: relative;
+}
+
+/* Put slides in normal flow so caption can sit UNDER the image.
+   Hide non-active slides via display: none (keeps your JS unchanged). */
+.carousel-slide{
+  display: none;
+  flex-direction: column;
+  gap: 0;
+}
+
+.carousel-slide.is-active{
+  display: flex;
+  animation: carouselFadeIn 0.25s ease;
+}
+
+@keyframes carouselFadeIn{
+  from{ opacity: 0; transform: translateY(4px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.carousel-media{
+  height: var(--carousel-media-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to bottom, rgba(2,6,23,0.55), rgba(2,6,23,0.25));
+  padding: 14px;
+}
+
+.carousel-media img{
+  width: 100%;
+  height: 100%;
+
+  /* IMPORTANT: show the whole image (allow letterboxing) */
+  object-fit: contain;
+
+  display: block;
+  border-radius: 16px;
+}
+
+/* Caption is now below the image, not covering it */
+.carousel-caption{
+  margin: 0 14px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(10px);
+  padding: 0.7rem 0.9rem;
+  color: rgba(229,231,235,0.9);
+}
+
+.carousel-caption small{
+  display: block;
+  color: rgba(156, 163, 175, 0.95);
+  margin-top: 0.2rem;
+}
+
+.carousel-btn{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 30px;
+  line-height: 1;
+
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.65);
+  color: rgba(229,231,235,0.9);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  z-index: 3;
+}
+
+.carousel-btn:hover{
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.carousel-btn.prev{ left: 16px; }
+.carousel-btn.next{ right: 16px; }
+
+.carousel-dots{
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+
+.carousel-dot{
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.35);
+  cursor: pointer;
+}
+
+.carousel-dot.is-active{
+  border-color: rgba(56, 189, 248, 0.85);
+  background: rgba(56, 189, 248, 0.6);
+}
+
+    .carousel-btn{
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.carousel-btn.prev{ left: 16px; }
+.carousel-btn.next{ right: 16px; }
+
+.project-hero-grid .hero-aside{
+  margin-top: 56px;  /* 你可以在 48~72px 之间微调 */
+}
+
+details.deepdive{
+  margin-top: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(15,23,42,0.55);
+  box-shadow: 0 0 0 1px rgba(56,189,248,0.08) inset;
+  overflow: hidden;
+}
+
+details.deepdive > summary{
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(229,231,235,0.92);
+  font-weight: 700;
+}
+
+details.deepdive > summary::-webkit-details-marker{ display:none; }
+
+details.deepdive > summary::after{
+  content: "＋";
+  opacity: 0.85;
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+details.deepdive[open] > summary::after{ content: "－"; }
+
+.deepdive-body{
+  padding: 0 16px 16px 16px;
+}
+
+.deepdive-body .content-card{
+  margin-top: 12px;
+}
+
+/* ===== Deep Dive collapsibles ===== */
+.deepdive {
+  margin-top: 1.25rem;
+}
+
+.deepdive > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.94);
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.deepdive > summary::-webkit-details-marker { display: none; }
+
+.deepdive > summary::after {
+  content: "＋";
+  color: rgba(148,163,184,0.9);
+  font-weight: 800;
+}
+
+.deepdive[open] > summary::after { content: "－"; }
+
+.deepdive-body {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* Left group (icon + title/subtitle) */
+.dd-head .dd-left{
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Icon pill */
+.dd-icon{
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+
+  font-size: 18px;
+  line-height: 1;
+
+  border: 1px solid rgba(148,163,184,0.28);
+  background: rgba(30,41,59,0.55);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+}
+
+
+/* Each inner block (card-like details) */
+.dd-item {
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.94);
+  overflow: hidden;
+}
+
+.dd-item > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.dd-item > summary::-webkit-details-marker { display: none; }
+
+.dd-item > summary .dd-title {
+  font-weight: 750;
+  color: rgba(229,231,235,0.92);
+}
+
+.dd-item > summary .dd-meta {
+  color: rgba(148,163,184,0.9);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.dd-item > summary::after{
+  content: "▸";
+  color: rgba(148,163,184,0.9);
+  font-weight: 800;
+  transform: translateY(-1px);
+  margin-left: 12px;
+}
+
+.dd-item[open] > summary::after{
+  content: "▾";
+}
+
+.dd-body{
+  padding: 0 1.25rem 1.15rem 1.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.callout-warm{
+  border: 1px dashed rgba(251, 146, 60, 0.55);   /* orange-400-ish */
+  background: rgba(251, 146, 60, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  color: rgba(226, 232, 240, 0.92);              /* readable on dark bg */
+}
+
+.callout-warm strong{
+  color: rgba(251, 146, 60, 0.95);
+}
+
+.callout-warm .muted{
+  color: rgba(148, 163, 184, 0.95);
+}
+
+.callout-warm code{
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.ml-grid{
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (max-width: 900px){
+  .ml-grid{ grid-template-columns: 1fr; }
+}
+
+.callout-amber{
+  border: 1px dashed rgba(249, 115, 22, 0.55);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.table-wrap{
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.35);
+}
+
+.metrics-table{
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+.metrics-table th,
+.metrics-table td{
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: top;
+  color: rgba(229,231,235,0.9);
+  font-size: 0.95rem;
+}
+.metrics-table th{
+  color: rgba(148,163,184,0.95);
+  font-weight: 700;
+}
+
+.ml-figure{
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.35);
+  overflow: hidden;
+}
+.ml-figure img{
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ml-figure figcaption{
+  padding: 10px 12px;
+  color: rgba(148,163,184,0.95);
+  font-size: 0.9rem;
+}
+
+/* UI deep dive blocks (non-collapsible cards inside Tech) */
+.ui-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (max-width: 980px){
+  .ui-grid{ grid-template-columns: 1fr; }
+}
+
+.ui-block{
+  border-radius: 18px;
+  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(2,6,23,0.35);
+  padding: 14px 14px;
+}
+
+.ui-block .project-title{
+  margin: 0 0 0.45rem 0;
+  font-size: 1.05rem;
+}
+
+.ui-block .project-summary{
+  margin: 0 0 0.75rem 0;
+}
+
+/* optional: make the amber callout a bit calmer for readability */
+.callout.callout-amber{
+  border-color: rgba(251,146,60,0.55);
+  background: rgba(251,146,60,0.08);
+}
+
+/* ===== Lightbox (click-to-zoom for images) ===== */
+.is-zoomable{ cursor: zoom-in; }
+
+.lightbox{
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.lightbox.is-open{ display: flex; }
+
+.lightbox-backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.lightbox-content{
+  position: relative;
+  z-index: 1;
+  max-width: 94vw;
+  max-height: 92vh;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 200, 120, 0.18);
+  background: rgba(2, 6, 23, 0.92);
+  box-shadow: 0 20px 80px rgba(0,0,0,0.55);
+}
+
+.lightbox-img{
+  display: block;
+  max-width: 90vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.lightbox-close{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: rgba(229, 231, 235, 0.95);
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lightbox-close:hover{ background: rgba(15, 23, 42, 0.9); }
+
+
+
+
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="nav-brand">
+          <a href="../../index.html#hero" aria-label="Back to home">EXIST · Portfolio</a>
+        </div>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="../../index.html#hero" class="nav-link">Home</a>
+          <a href="../../index.html#projects" class="nav-link">Projects</a>
+          <a href="../../index.html#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+
+    <nav class="float-nav" aria-label="On this page">
+      <div class="float-nav-title">Jump to</div>
+      <a href="#gallery">Gallery</a>
+      <a href="#overview">Overview</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#widgets">Components</a>
+      <a href="#tech">Tech</a>
+      <a href="#how-to-run">How to run</a>
+    </nav>
+
+    <main class="container">
+      <div class="breadcrumbs">
+        <a href="../../index.html#projects">← Back to Projects</a>
+      </div>
+
+      <section class="project-hero" id="top">
+        <div class="project-hero-grid">
+          <div>
+            <div class="project-kicker">
+              <span class="project-kicker-dot"></span>
+              <span>Vue · Pegboard UI · Modular Widgets</span>
+            </div>
+      
+            <h1 class="project-title-xl">Pegboard Dashboard — Modular Widget Workspace</h1>
+      
+            <p class="project-lead">
+              A personal front-end project that explores a “pegboard-style” dashboard: users can pick widgets from a library,
+              place them onto a responsive grid, and build a workspace that feels organised and flexible. The board supports
+              everyday interactions (add / move / remove) and keeps layouts consistent across different screen sizes. To make it
+              feel like a real workspace, the dashboard persists state via browser local storage and supports layout import/export
+              for easy backup and sharing.
+            </p>
+      
+            <div class="hero-badges">
+              <span class="hero-badge">Vue.js</span>
+              <span class="hero-badge">Component System</span>
+              <span class="hero-badge">Widget Registry</span>
+              <span class="hero-badge">Drag & Drop</span>
+              <span class="hero-badge">Responsive Grid</span>
+              <span class="hero-badge">Layout Persistence</span>
+              <span class="hero-badge">UI/UX Polish</span>
+            </div>
+      
+            <div class="hero-actions">
+              <div class="hero-action-row">
+                <span class="hero-action-note">Try the live demo:</span>
+            
+                <a
+                  href="https://exist-liang.github.io/vue-pegboard/"
+                  class="btn btn-primary"
+                  target="_blank"
+                  rel="noopener"
+                >Live Demo</a>
+          
+              </div>
+            
+              <div class="hero-action-row">
+                <span class="hero-action-note">View the source code on GitHub:</span>
+            
+                <a
+                  href="https://github.com/Exist-Liang/vue-pegboard/"
+                  class="btn btn-ghost"
+                  target="_blank"
+                  rel="noopener"
+                >Source</a>
+              </div>
+
+              <div class="hero-action-row">
+                <span class="hero-action-note">Watch the demonstration video:</span>
+              
+                <a
+                  href="https://youtu.be/m65DIYCybbU"
+                  class="btn btn-ghost"
+                  target="_blank"
+                  rel="noopener"
+                >YouTube</a>
+              </div>
+            </div>
+
+            
+            
+      
+            <div class="mini-nav" aria-label="On this page">
+              <a href="#gallery">Gallery</a>
+              <a href="#overview">Overview</a>
+              <a href="#highlights">Highlights</a>
+              <a href="#tech">Tech</a>
+              <a href="#how-to-run">How to run</a>
+            </div>
+          </div>
+      
+          <aside class="quickfacts-card">
+            <div class="quickfacts-title">Quick facts</div>
+            <ul class="quickfacts-list">
+              <li>
+                <span class="q-label">Type</span>
+                <span>Personal project</span>
+              </li>
+      
+              <li>
+                <span class="q-label">Output</span>
+                <span>Customisable widget dashboard + responsive grid</span>
+              </li>
+      
+              <li>
+                <span class="q-label">Links</span>
+                <span>Live demo + GitHub repo</span>
+              </li>
+
+              <li>
+                <span class="q-label">Year</span>
+                <span>2025 S2</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="gallery">
+        <div class="section-heading">
+          <div class="section-label">Gallery</div>
+          <h2 class="section-title">Screenshots</h2>
+          <p class="section-desc">A quick visual tour before the deep dive below.</p>
+        </div>
+      
+        <div class="carousel" data-carousel>
+          <div class="carousel-dots" aria-label="Slides">
+            <button class="carousel-dot is-active" type="button" data-dot="0" aria-label="Slide 1"></button>
+            <button class="carousel-dot" type="button" data-dot="1" aria-label="Slide 2"></button>
+            <button class="carousel-dot" type="button" data-dot="2" aria-label="Slide 3"></button>
+            <button class="carousel-dot" type="button" data-dot="3" aria-label="Slide 4"></button>
+          </div>
+      
+          <div class="carousel-stage">
+            <div class="carousel-slide is-active">
+              <div class="carousel-media">
+                <img src="./assets/gallery/pegboard-main-workspace.png"
+                     alt="Pegboard dashboard main workspace with widgets placed on a responsive grid"
+                     loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Workspace overview
+                <small>A clean “pegboard” dashboard with widgets arranged into a real workspace.</small>
+              </div>
+            </div>
+          
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/pegboard-edit-mode.png"
+                     alt="Pegboard dashboard edit mode showing move/delete controls and placement preview"
+                     loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Edit mode & placement tools
+                <small>Toggle edit mode to move/remove widgets and start new placement from the widget library.</small>
+              </div>
+            </div>
+          
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/pegboard-multi-window-notes.png"
+                     alt="Text editor widget spawning multiple indie note windows inside the pegboard workspace"
+                     loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Text Editor: multi-window workflow
+                <small>Pin notes as independent windows while keeping the board layout intact.</small>
+              </div>
+            </div>
+          
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/pegboard-custom-layout.png"
+                     alt="Example personalised pegboard layout with multiple widgets and saved state"
+                     loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                A personalised setup
+                <small>A fuller board layout showing how the same system scales with different widget combinations.</small>
+              </div>
+            </div>
+          </div>
+      
+          <button class="carousel-btn prev" type="button" data-prev aria-label="Previous slide">‹</button>
+          <button class="carousel-btn next" type="button" data-next aria-label="Next slide">›</button>
+        </div>
+      </section>
+
+      <section id="overview">
+        <div class="section-heading">
+          <div class="section-label">Overview</div>
+          <h2 class="section-title">What it is</h2>
+          <p class="section-desc">
+            A personal front-end project built around a “pegboard-style” dashboard: users assemble a workspace by placing modular widgets onto a responsive grid.
+            The layout and widget state persist via browser local storage, and the dashboard supports JSON import/export for easy backup and sharing.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <div class="content-card">
+            <h3 class="project-title" style="margin-bottom: 0.35rem;">Project Summary</h3>
+            <p class="project-summary">
+              This dashboard focuses on a reliable layout experience: widgets follow a consistent sizing system and can be placed, moved, and resized with live placement preview.
+              The grid snaps placements to valid bounds and performs overlap checks with visual feedback, keeping the workspace tidy even as the layout changes.
+              To make it practical for daily use, the app persists layouts (including separate responsive presets) and widget data in local storage, with optional import/export to restore or share a setup.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="highlights">
+        <div class="section-heading">
+          <div class="section-label">Highlights</div>
+          <h2 class="section-title">What’s worth noticing</h2>
+          <p class="section-desc">
+            Concrete decisions and results from building a pegboard-style dashboard — including the widget system, interaction details,
+  responsive layouts, and persistence (with import/export) to make the workspace feel reliable in daily use.
+          </p>
+        </div>
+
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Core capabilities</h3>
+        
+          <ul class="bullets">
+            <li>• <strong>Modular widget library</strong>: widgets are registered with metadata (name/icon/category/size options) and can be extended cleanly.</li>
+            <li>• <strong>Pegboard interactions</strong>: a consistent flow for adding, moving, and removing widgets on a grid.</li>
+            <li>• <strong>Responsive layouts</strong>: maintains separate layout states for large / medium / small screens.</li>
+            <li>• <strong>Persistence</strong>: layouts and widget state persist via browser <code>localStorage</code>.</li>
+            <li>• <strong>Import / Export</strong>: JSON backup & restore for easy recovery and sharing.</li>
+          </ul>
+        
+        </div>
+        
+        <div class="content-card" style="margin-top: 1rem;">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Engineering decisions</h3>
+        
+          <ul class="bullets">
+            <li>• <strong>User-scoped storage</strong>: layouts are saved per user and per breakpoint to keep data isolated.</li>
+            <li>• <strong>Breakpoint caches</strong>: separate keys for large/medium/small avoid layout conflicts during resizing.</li>
+            <li>• <strong>Backup includes more than layout</strong>: import/export captures relevant widget data (e.g., likes, weather cities, text files) alongside the board layout.</li>
+            <li>• <strong>Safety filtering</strong>: exported layouts skip certain transient/auxiliary widget types to keep backups stable and portable.</li>
+          </ul>
+        
+        </div>
+      </section>
+
+      <section id="widgets">
+        <div class="section-heading">
+          <div class="section-label">Components</div>
+          <h2 class="section-title">Widget Library</h2>
+          <p class="section-desc">
+            Each widget is self-contained and focuses on a specific task. Expand any card to see usage notes and key behaviours.
+          </p>
+        </div>
+
+        <details class="dd-item">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">🔐</span>
+              <div>
+                <div class="dd-title">Login Widget</div>
+                <div class="dd-subtitle">Local account demo with step-by-step registration and animated feedback.</div>
+              </div>
+            </div>
+          
+            <div class="dd-meta">Auth · UX</div>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+              <ul class="bullets">
+                <li>• <strong>Create an account</strong>: click <em>Register</em> and finish four steps — username → nickname → password → confirm.</li>
+                <li>• <strong>Validation is built-in</strong>: the widget guides you with helper text and rejects invalid inputs (e.g., format rules and mismatched passwords).</li>
+                <li>• <strong>Login / logout loop</strong>: sign in with your credentials to enter a welcome state, and use <em>Logout</em> to return to the login screen.</li>
+                <li>• <strong>Instant visual feedback</strong>: registration shows a success emoji, while login/logout uses a lock animation to confirm state changes.</li>
+              </ul>
+            </div>
+        
+            <div class="content-card" style="margin-top: 1rem;">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+              <ul class="bullets">
+                <li>• <strong>Demo scope</strong>: this is a front-end–only authentication demo (no server). Credentials are stored locally for convenience.</li>
+                <li>• <strong>Registration rules</strong>: username uses letters/numbers (8–16), nickname is 4–12 characters, password is 8–16 with upper/lowercase + number.</li>
+                <li>• <strong>Integration hook</strong>: the widget expects an app-level <code>auth</code> provider (injected) to manage “logged-in” state and nickname display.</li>
+                <li>• <strong>Import refresh support</strong>: it listens for a custom <code>dashboard-imported</code> browser event to re-check login state after a layout/data import.</li>
+                <li>• <strong>Session persistence</strong>: login state and nickname are restored on refresh using <code>currentUser</code> and <code>currentNickname</code> saved in local storage.</li>
+                <li>• <strong>Local demo accounts</strong>: registered users are stored under <code>users</code> in local storage, so the widget can recognise returning accounts on the same device.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="dd-item" id="w-imex">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">📥</span>
+            <div>
+              <div class="dd-title">Import / Export Widget</div>
+              <div class="dd-subtitle">Save your workspace as a JSON backup and restore it in one click.</div>
+            </div>
+          </div>
+            <div class="dd-meta">Backup · Restore</div>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+              <ul class="bullets">
+                <li>• <strong>Import a backup</strong>: click <em>IMPORT</em>, select a <code>.json</code> file, and the dashboard will apply the saved configuration.</li>
+                <li>• <strong>Format check</strong>: the widget validates the file before applying it (invalid schema will be rejected with a clear failure message).</li>
+                <li>• <strong>Export a backup</strong>: after logging in, click <em>EXPORT</em> to download a JSON snapshot named <code>dashboard-backup-&lt;user&gt;.json</code>.</li>
+                <li>• <strong>Designed for sharing</strong>: export is intended for “save / restore / share” workflows, so a setup can be moved between devices or recovered quickly.</li>
+                <li>• <strong>Retro terminal UI</strong>: a terminal-style interface with an info button that plays a short “boot” intro animation for a playful touch.</li>
+              </ul>
+            </div>
+        
+            <div class="content-card" style="margin-top: 1rem;">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+              <ul class="bullets">
+                <li>• <strong>Login-gated export</strong>: the <em>EXPORT</em> button only appears when a user is logged in; <em>IMPORT</em> is always available.</li>
+                <li>• <strong>What the file represents</strong>: the JSON is meant to be produced by this project’s exporter and should include a valid <code>layoutCache</code> object.</li>
+                <li>• <strong>State update behaviour</strong>: importing applies the new configuration immediately and shows a success/failure alert; the file picker resets after each attempt.</li>
+                <li>• <strong>Local-first</strong>: this is a front-end backup/restore tool (no server upload); data stays on the user’s device.</li>
+                <li>• <strong>What gets exported</strong>: the backup includes three breakpoint layouts (<code>large</code>/<code>medium</code>/<code>small</code>) plus selected widget data (liked facts, weather cities, text editor files, and the recent trash list).</li>
+                <li>• <strong>Import side effects</strong>: after importing, the widget updates both in-memory layout state and local storage, then dispatches a <code>dashboard-imported</code> event so other widgets can refresh.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="dd-item" id="w-selector">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">🧩</span>
+            <div>
+              <div class="dd-title">Widget Selector</div>
+              <div class="dd-subtitle">Browse widgets by category and start placement with one click (size buttons).</div>
+            </div>
+          </div>
+            <div class="dd-meta">Library · Add</div>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+              <ul class="bullets">
+                <li>• <strong>Unlock editing</strong>: log in first, then click the wrench button to enter the widget “editing” mode (the list is locked otherwise).</li>
+                <li>• <strong>Browse by category</strong>: widgets are grouped into sections (Functional / System / Debug) so you can scan quickly.</li>
+                <li>• <strong>Add a widget</strong>: pick a widget card and click a <em>size</em> button (e.g., S/M/L/T). This starts a placement flow immediately.</li>
+                <li>• <strong>Placement preview</strong>: after choosing a size, a preview appears to indicate the widget footprint/icon before you place it.</li>
+                <li>• <strong>Cancel anytime</strong>: use the <em>cancel</em> button on the preview panel to stop placement and clear the preview.</li>
+                <li>• <strong>Move this selector</strong>: use the four-arrow button to reposition the Widget Selector itself like any other widget.</li>
+                <li>• <strong>Status indicator</strong>: the widget uses a small color indicator to reflect actions (toggle / move / add), making the flow feel responsive.</li>
+              </ul>
+            </div>
+        
+            <div class="content-card" style="margin-top: 1rem;">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+              <ul class="bullets">
+                <li>• <strong>Widget list source</strong>: the selector renders from the project’s widget registry metadata; entries marked as <code>hidden</code> won’t appear.</li>
+                <li>• <strong>Size options</strong>: the size buttons come from each widget’s <code>sizeOptions</code>; if missing, it falls back to a default size.</li>
+                <li>• <strong>Integration</strong>: clicking a size emits an <code>add-widget</code> event with a full widget payload, and also starts the placement preview.</li>
+                <li>• <strong>Auto panel behaviour</strong>: the preview panel opens when a placement is active and retracts when the placement is cleared/cancelled.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="dd-item" id="w-pomodoro">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">🍅</span>
+            <div>
+              <div class="dd-title">Pomodoro Timer</div>
+              <div class="dd-subtitle">A minimal focus timer with automatic work/break switching and optional desktop notifications.</div>
+            </div>
+          </div>
+            <div class="dd-meta">Focus · Break</div>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+              <ul class="bullets">
+                <li>• <strong>Start / pause</strong>: use the bottom-right button to start the session; click again to pause.</li>
+                <li>• <strong>Reset (when paused)</strong>: once paused, a reset button appears at the bottom-left to restart from the default work session.</li>
+                <li>• <strong>Automatic switching</strong>: when a session finishes, the widget automatically switches between <em>Work</em> and <em>Break</em> and starts the next segment.</li>
+                <li>• <strong>Visual cues</strong>: the background and emoji change by mode (work vs break), while the circular ring shows progress at a glance.</li>
+                <li>• <strong>Notifications</strong>: when enabled by the browser, a desktop notification is shown at the end of each segment.</li>
+              </ul>
+            </div>
+        
+            <div class="content-card" style="margin-top: 1rem;">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+              <ul class="bullets">
+                <li>• <strong>Fixed durations</strong>: defaults to <strong>25 minutes</strong> work + <strong>5 minutes</strong> break (auto-loop).</li>
+                <li>• <strong>Permission prompt</strong>: the widget requests Notification permission on first mount; if permission is denied, the timer still works (just no pop-ups).</li>
+                <li>• <strong>Safety reset</strong>: the timer guards against abnormal long-running sessions (e.g., tab sleep) and will reset if a segment runs far beyond the expected duration.</li>
+                <li>• <strong>Drag lock support</strong>: when the dashboard locks dragging, this widget disables pointer interactions to avoid accidental clicks while moving widgets.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+
+        <details class="dd-item" id="w-funfact">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">🎲</span>
+            <div>
+              <div class="dd-title">Fun Fact Widget</div>
+              <div class="dd-subtitle">Generate random facts, like favourites, and manage your saved collection.</div>
+            </div>
+          </div>
+            <div class="dd-meta">Content · Likes</div>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+              <ul class="bullets">
+                <li>• <strong>Main mode (🎲)</strong>: click the dice button to fetch a new random fact. Use <em>Prev</em>/<em>Next</em> to navigate through generated facts.</li>
+                <li>• <strong>Like / unlike</strong>: click the heart (❤️/🤍) to save or remove the current fact from your favourites.</li>
+                <li>• <strong>Liked mode (❤️)</strong>: browse liked facts in a lightweight carousel. The widget maintains a small rotating display cache (up to <strong>3</strong> items) to keep the experience snappy and avoid repetition.</li>
+                <li>• <strong>Manage mode (🛠)</strong>: switch between <em>Liked</em> and <em>Trash</em> (❤️ ⇄ 🗑) to organise your collection.</li>
+                <li>• <strong>Delete & restore</strong>: in Manage mode, <em>remove</em> (❌) sends an item to Trash; in Trash, <em>recover</em> (♻️) restores it back to Liked.</li>
+                <li>• <strong>Expand/collapse</strong>: long items can be expanded (▼/▲) so the widget stays compact while still readable.</li>
+                <li>• <strong>Animated feedback</strong>: while fetching or switching content, the widget shows an overlay animation and temporarily disables interactions to avoid double-click issues.</li>
+              </ul>
+            </div>
+        
+            <div class="content-card" style="margin-top: 1rem;">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+              <ul class="bullets">
+                <li>• <strong>Data source</strong>: facts are fetched from a public endpoint (<code>uselessfacts.jsph.pl</code>) using Axios, so the widget requires network access to generate new items.</li>
+                <li>• <strong>Shared state</strong>: likes/trash/history are centralised in <code>@/scripts/likedStore.js</code>, so multiple instances stay in sync within the same app.</li>
+                <li>• <strong>Per-user persistence</strong>: liked facts, trash bin, and history are saved under user-scoped local storage keys (e.g., <code>likedFacts_&lt;user&gt;</code>, <code>trashBin_&lt;user&gt;</code>, <code>factHistory_&lt;user&gt;</code>), with <code>guest</code> as a fallback.</li>
+                <li>• <strong>Anti-duplication</strong>: a per-user fact history is kept to reduce repeated content during generation.</li>
+                <li>• <strong>Dashboard lock support</strong>: the widget reads an injected <code>widgetLocks</code> state (optional) and blocks certain actions when the dashboard is in a locked/animated state.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+        
+
+      
+        <details class="dd-item" id="w-texteditor">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">📝</span>
+            <div>
+              <div class="dd-title">Text Editor</div>
+              <div class="dd-subtitle">A lightweight file-based note editor with rich text, search, and a recycle bin.</div>
+            </div>
+          </div>
+            <div class="dd-meta">Notes · Files</div>
+          </summary>
+        
+          <div class="dd-body">
+            <!-- Relationship note (under the big card) -->
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">How the two parts work together</h3>
+              <p class="project-summary">
+                <strong>Text Editor</strong> is the main place to create, edit, and manage note files.
+                When you choose <em>Pin to Pegboard</em>, the system spawns a lightweight companion window,
+                <strong>IndieTextWidget</strong>, which displays a selected file on the board. Editing stays in the main editor,
+                while the pinned window is designed for quick viewing inside your workspace.
+              </p>
+            </div>
+        
+            <!-- Sub-collapsible: TextEditorWidget itself -->
+            <details class="dd-item" id="w-texteditor-main" style="margin-top: 1rem;">
+              <summary class="dd-head">
+                <div>
+                  <div class="dd-title">Text Editor Widget</div>
+                  <div class="dd-subtitle">Create and manage note files with formatting tools and safe deletion.</div>
+                </div>
+                <div class="dd-meta">Editor</div>
+              </summary>
+        
+              <div class="dd-body">
+                <div class="content-card">
+                  <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+                  <ul class="bullets">
+                    <li>• <strong>Create a note</strong>: open <em>New Document</em>, enter a title (auto-suffixed with <code>.txt</code>), write content, then click <em>Save</em>.</li>
+                    <li>• <strong>Formatting tools</strong>: toggle <em>Bold</em>, <em>Italic</em>, and text color for quick emphasis.</li>
+                    <li>• <strong>Browse & search</strong>: use <em>My Files</em> to view saved notes and search by title/content keywords.</li>
+                    <li>• <strong>Edit an existing note</strong>: open a file, update it, and save again.</li>
+                    <li>• <strong>Recycle Bin flow</strong>: move files to <em>Recycle Bin</em>, then <em>Recover</em> or <em>Delete permanently</em>.</li>
+                    <li>• <strong>Pin to board</strong>: select a file and click <em>Pin to Pegboard</em> to start placing a companion window on the dashboard.</li>
+                  </ul>
+                </div>
+        
+                <div class="content-card" style="margin-top: 1rem;">
+                  <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+                  <ul class="bullets">
+                    <li>• <strong>Per-user persistence</strong>: files and trash are stored in browser local storage under a user-scoped key (falls back to <code>guest</code>).</li>
+                    <li>• <strong>Input limits</strong>: title input is capped at <strong>50</strong> characters; content is capped at <strong>500</strong> characters.</li>
+                    <li>• <strong>Safe naming</strong>: if a title already exists, the widget auto-generates a unique name (e.g., <code>name(2).txt</code>).</li>
+                    <li>• <strong>Pin workflow</strong>: pinning generates an <em>IndieTextWidget</em> instance bound to the selected file.</li>
+                  </ul>
+                </div>
+              </div>
+            </details>
+        
+            <!-- Sub-collapsible: IndieTextWidget -->
+            <details class="dd-item" id="w-indietext" style="margin-top: 1rem;">
+              <summary class="dd-head">
+                <div>
+                  <div class="dd-title">IndieTextWidget</div>
+                  <div class="dd-subtitle">A pinned “note window” spawned from the Text Editor for board placement.</div>
+                </div>
+                <div class="dd-meta">Window</div>
+              </summary>
+        
+              <div class="dd-body">
+                <div class="content-card">
+                  <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+                  <ul class="bullets">
+                    <li>• <strong>Create it via pin</strong>: in <em>Text Editor</em>, select a file and click <em>Pin to Pegboard</em>, then place the window on the board.</li>
+                    <li>• <strong>Quick reading</strong>: the window displays the saved note content in a clean, compact layout.</li>
+                    <li>• <strong>Window controls</strong>: use the toolbar buttons to <em>Move</em>, toggle size, or <em>Minimize</em> (close).</li>
+                  </ul>
+                </div>
+        
+                <div class="content-card" style="margin-top: 1rem;">
+                  <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+                  <ul class="bullets">
+                    <li>• <strong>Bound to a file</strong>: this widget is created with a <code>fileId</code> so it can load the corresponding note from local storage.</li>
+                    <li>• <strong>Lifecycle cleanup</strong>: closing the window unregisters the pinned file so the main editor can resume normal operations safely.</li>
+                    <li>• <strong>Companion design</strong>: IndieTextWidget is intentionally lightweight—editing stays in the main Text Editor widget.</li>
+                  </ul>
+                </div>
+              </div>
+            </details>
+          </div>
+        </details>
+
+        <details class="dd-item" id="w-weather">
+          <summary class="dd-head">
+            <div class="dd-left">
+              <span class="dd-icon dd-icon-login" aria-hidden="true">☀️</span>
+            <div>
+              <div class="dd-title">Weather Widget</div>
+              <div class="dd-subtitle">Multi-city weather view with quick switching, settings, and persistent city list.</div>
+            </div>
+          </div>
+            <div class="dd-meta">Weather · Cities</div>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Usage guide</h3>
+              <ul class="bullets">
+                <li>• <strong>View weather</strong>: the widget shows temperature, a short condition label, an emoji indicator, and “Updated” time for the current city.</li>
+                <li>• <strong>Switch cities</strong>: use the left/right arrows to cycle through saved cities; dots indicate the current city.</li>
+                <li>• <strong>Open settings</strong>: click the menu/gear button to open the city management panel.</li>
+                <li>• <strong>Add a city (up to 3)</strong>: type a city name and click the add button. Input and add controls disable automatically once 3 cities are saved.</li>
+                <li>• <strong>Remove a city</strong>: delete cities from the list inside settings (the UI updates immediately).</li>
+                <li>• <strong>Focus mode</strong>: use the eye button to hide/show extra UI, keeping the weather card clean for “glanceable” viewing.</li>
+              </ul>
+            </div>
+        
+            <div class="content-card" style="margin-top: 1rem;">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Notes</h3>
+              <ul class="bullets">
+                <li>• <strong>Composition</strong>: <em>WeatherWidgetContainer</em> manages the city list, switching, and settings UI; it renders <em>WeatherWidget</em> to display the selected city’s weather.</li>
+                <li>• <strong>City validation</strong>: new cities are validated via OpenWeather geocoding before being added (invalid names show a clear error message).</li>
+                <li>• <strong>Auto refresh</strong>: the weather card refreshes periodically (every 30 minutes) and also updates immediately when the selected city changes.</li>
+                <li>• <strong>Per-user persistence</strong>: saved cities are stored in local storage under a user-scoped key (<code>weather_widget_cities_user_&lt;user&gt;</code>), so different accounts keep separate city lists.</li>
+              </ul>
+            </div>
+          </div>
+        </details>
+            
+
+      
+      </section>
+
+
+      <section class="section" id="tech">
+        <div class="section-head">
+          <div class="section-eyebrow">TECH</div>
+          <h2 class="section-title">Deep Dive</h2>
+          <p class="section-desc">
+            A compact technical breakdown of how the pegboard dashboard works — covering widget placement flow, responsive layout states,
+            persistence and permissions, and the small UI touches that make interaction-heavy workflows feel reliable.
+          </p>
+        </div>
+      
+        <!-- Always-visible quick glance -->
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Tech at a glance</h3>
+          <p class="project-summary">
+            Widget registry + selector → click-to-preview placement → pegboard grid snapping & collision feedback → responsive layouts (large/medium/small breakpoints)
+            → user-scoped persistence (localStorage) + JSON import/export → polished micro-interactions and easter eggs.
+          </p>
+      
+          <div class="callout" style="margin-top: 0.85rem;">
+            <strong style="color: rgba(229,231,235,0.9);">Note:</strong>
+            The sections below are collapsible to keep the page readable—expand when you want the full technical story.
+          </div>
+        </div>
+      
+       <!-- Collapsible Deep Dive -->
+<details class="deepdive" id="deep-dive">
+  <summary>
+    <span>Expand technical details</span>
+    <span style="color: rgba(148,163,184,0.9); font-weight: 600;">
+      Grid · Breakpoints · Storage · UX polish
+    </span>
+  </summary>
+
+  <div class="deepdive-body">
+
+    <details class="dd-item" id="dd-pegboard">
+      <summary>
+        <span class="dd-title">Pegboard placement & drag workflow</span>
+        <span class="dd-meta">Preview · Snap · Collision · Move</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          The dashboard uses a click-to-place interaction instead of native HTML drag-and-drop:
+          widgets are created from the <em>Widget Selector</em>, enter a “pending placement” state,
+          and are then committed onto the pegboard with grid snapping, boundary clamping, and early collision feedback.
+          A dedicated move mode reuses the exact same placement pipeline for consistent behaviour.
+        </p>
+    
+        <ul class="bullets">
+          <li>
+            • <strong>Widget creation (selector → payload)</strong>:
+            the selector generates a full widget payload (<code>id</code>, <code>renderKey</code>, <code>type</code>, <code>sizeKey</code>, <code>w/h</code>)
+            using a shared size map (<code>S/L/W/T</code>) and metadata-driven size options per widget.
+          </li>
+    
+          <li>
+            • <strong>Pending placement state (app-level)</strong>:
+            the root dashboard provides <code>pendingPlacement</code> / <code>pendingMoveWidget</code> via <code>provide/inject</code>,
+            so the grid can react immediately without tight coupling between components.
+          </li>
+    
+          <li>
+            • <strong>Cursor-follow preview (two layers)</strong>:
+            <em>(1)</em> a floating emoji preview follows the cursor globally (<code>showClickPreview()</code> attaches a window mousemove listener),
+            and <em>(2)</em> the board renders a dashed “ghost footprint” box (<code>.preview-box</code>) that shows the exact grid footprint.
+          </li>
+    
+          <li>
+            • <strong>Grid snapping model</strong>:
+            mouse coordinates are converted into grid coordinates using a step size:
+            <code>step = cellSize + cellGap</code> (140px cell + 16px gap). Placement uses <code>Math.round</code> to center the footprint under the cursor,
+            then clamps it into valid ranges with <code>snapToBounds()</code>.
+          </li>
+    
+          <li>
+            • <strong>Boundary clamp (always valid positions)</strong>:
+            the pegboard computes <code>maxX = columns - w</code> and <code>maxY = rows - h</code>,
+            so even large widgets remain fully inside the board (no partial overflow).
+          </li>
+    
+          <li>
+            • <strong>Early collision detection</strong>:
+            before committing, the board runs an AABB overlap test against existing widgets (<code>checkOverlap()</code>).
+            If the target area is occupied, the conflicting widget is highlighted and “shakes” briefly to explain why placement is invalid.
+          </li>
+    
+          <li>
+            • <strong>Single-instance system widgets</strong>:
+            certain widgets (e.g., login / selector) are treated as “one per board”.
+            If the user tries to add a second copy, the existing instance is highlighted instead of creating duplicates.
+          </li>
+    
+          <li>
+            • <strong>Commit (click-to-drop)</strong>:
+            clicking the board finalises placement: the widget gets its final <code>x/y</code> stored into layout state.
+            Then the system clears <code>pendingPlacement</code>, removes the floating preview, and hides the ghost footprint.
+          </li>
+    
+          <li>
+            • <strong>Move mode (drag workflow without dragging)</strong>:
+            in edit mode, widgets expose a move action (or emit <code>request-move</code>).
+            This sets <code>pendingMoveWidget</code> and reuses the same preview → snap → clamp → collision checks,
+            with a special overlap rule that excludes the widget itself during validation.
+          </li>
+    
+          <li>
+            • <strong>Resize-safe placement</strong>:
+            when a widget requests resizing, the grid validates “grow” operations:
+            if expanding would go out-of-bounds or collide, the operation is rejected with highlight feedback.
+            Successful resizes update <code>renderKey</code> to force a clean re-render.
+          </li>
+    
+          <li>
+            • <strong>Edit overlay gating</strong>:
+            the board exposes an “expanded/editing” state (provided globally) that enables move/delete overlays for most widgets,
+            while intentionally disabling draggable overlays for specific system/child widgets to avoid confusing interactions.
+          </li>
+        </ul>
+      </div>
+    </details>
+    
+    
+    <details class="dd-item" id="dd-breakpoints">
+      <summary>
+        <span class="dd-title"> Responsive breakpoints & layout states</span>
+        <span class="dd-meta">Large · Medium · Small</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          The dashboard keeps separate layout states for different viewport breakpoints so the workspace stays readable and intentional
+          as the column count changes. Instead of squeezing one layout everywhere, each breakpoint has its own widget positions and sizes,
+          and switching is done by swapping the active layout state.
+        </p>
+    
+        <ul class="bullets">
+          <li>
+            • <strong>Breakpoint rules (explicit thresholds)</strong>:
+            <code>large</code> when width ≥ <strong>1200px</strong>, <code>medium</code> when width ≥ <strong>768px</strong>,
+            otherwise <code>small</code>. This single computed state drives both the grid columns and which layout is active.
+          </li>
+    
+          <li>
+            • <strong>Column presets per breakpoint</strong>:
+            <code>large = 8</code> columns, <code>medium = 5</code> columns, <code>small = 3</code> columns.
+            The pegboard grid receives <code>:columns="columns"</code> so widget footprints and snapping always match the current layout.
+          </li>
+    
+          <li>
+            • <strong>Three independent layout caches</strong>:
+            layout is stored as <code>layoutCache.large</code>, <code>layoutCache.medium</code>, <code>layoutCache.small</code>.
+            The board edits only the active one via a computed bridge:
+            <em>widgets = layoutCache[currentLayout]</em>, so each breakpoint can have its own “designed” arrangement.
+          </li>
+    
+          <li>
+            • <strong>Default layouts (first-run experience)</strong>:
+            on first load (no cache found), the dashboard injects a sensible starter set for each breakpoint
+            (e.g., Login + Widget Selector + Import/Export placed at different coordinates),
+            so the board looks usable immediately without requiring manual setup.
+          </li>
+    
+          <li>
+            • <strong>Safe switching behaviour</strong>:
+            when the viewport crosses a breakpoint, the system cancels any in-progress placement/move
+            by clearing <code>pendingPlacement</code> and <code>pendingMoveWidget</code>.
+            This avoids committing a widget into the wrong layout after the grid changes.
+          </li>
+    
+          <li>
+            • <strong>Per-breakpoint persistence</strong>:
+            layouts are saved separately using a storage key that includes both <em>user</em> and <em>breakpoint</em>
+            (e.g., <code>dashboard-layout-&lt;user&gt;-large</code>). This preserves the “large layout” even if the user mostly edits on small screens.
+          </li>
+    
+          <li>
+            • <strong>Why this design</strong>:
+            it trades a bit more state management for a much better UX—widgets don’t collapse into an unreadable pile when the column count changes,
+            and users can treat each breakpoint as a deliberately arranged workspace.
+          </li>
+        </ul>
+      </div>
+    </details>
+    
+    <details class="dd-item" id="dd-persistence">
+      <summary>
+        <span class="dd-title"> Persistence, permissions & saving model</span>
+        <span class="dd-meta">Auth · LocalStorage · Import/Export</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          The project is local-first: dashboard layouts and selected widget data are stored in browser local storage and scoped per user
+          (with a guest fallback). Import/export builds a portable JSON snapshot that can restore the workspace, accounts, and key widget state,
+          then notifies the dashboard to refresh.
+        </p>
+    
+        <ul class="bullets">
+          <li>
+            • <strong>User scoping (clear key strategy)</strong>:
+            most data is saved under keys that include <code>&lt;userId&gt;</code> (or <code>guest</code>), such as
+            <code>dashboard-layout-&lt;user&gt;-large</code> and <code>likedFacts_&lt;user&gt;</code>. This prevents different users’ dashboards from mixing on the same device.
+          </li>
+    
+          <li>
+            • <strong>What gets exported (real snapshot contents)</strong>:
+            the backup includes <code>users</code> (local demo accounts), <code>currentNickname</code>, three breakpoint layouts
+            (<code>layoutCache.large/medium/small</code>), plus selected widget data: liked facts, weather cities, text editor files, and trashed files.
+          </li>
+    
+          <li>
+            • <strong>Export cleaning (portable by design)</strong>:
+            exported layouts are filtered to remove <code>IndieTextWidget</code> instances, keeping backups stable and avoiding “window widgets”
+            that depend on ephemeral runtime state.
+          </li>
+    
+          <li>
+            • <strong>Import applies both memory + storage</strong>:
+            import writes the snapshot into local storage and also updates in-memory state (e.g., replacing the live <code>layoutCache</code> arrays via splice),
+            so the UI updates immediately without requiring a refresh.
+          </li>
+    
+          <li>
+            • <strong>Cross-widget refresh signal</strong>:
+            after applying import, the system dispatches a <code>dashboard-imported</code> browser event so widgets can re-load their own local state safely.
+          </li>
+    
+          <li>
+            • <strong>Widget-level persistence patterns</strong>:
+            the Fun Fact widget stores <code>likedFacts</code>, <code>trashBin</code>, and <code>factHistory</code> using per-user keys,
+            keeping multiple instances consistent within the same app session.
+          </li>
+    
+          <li>
+            • <strong>Permissions (UX safety)</strong>:
+            editing actions can be gated behind login (e.g., enabling the widget selector / edit mode) to reduce accidental layout changes,
+            while still allowing read-only viewing of the workspace.
+          </li>
+    
+          <li>
+            • <strong>Editor / window coordination</strong>:
+            the text system tracks pinned “indie” files via an app-level set (<code>activeIndieFiles</code>) to avoid conflicting edits when a note is opened as a separate board window.
+          </li>
+        </ul>
+      </div>
+    </details>
+    
+    <details class="dd-item" id="dd-easter-eggs">
+      <summary>
+        <span class="dd-title"> Micro-interactions</span>
+        <span class="dd-meta">Delight · Feedback</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          Beyond core functionality, the dashboard relies on small animations and interaction locks to make state changes obvious,
+          reduce “did it work?” uncertainty, and keep fast click-heavy workflows stable. These details are intentionally lightweight
+          (no heavy motion), but frequent enough to make the system feel responsive and “alive”.
+        </p>
+    
+        <ul class="bullets">
+          <li>
+            • <strong>Auth state animations (Login Widget)</strong>:
+            background theme changes by mode (login / register / welcome), registration uses a visible progress bar (25/50/75/100%),
+            and login/logout shows a short 🔒→🔓 / 🔓→🔒 lock emoji sequence to confirm state transitions.
+          </li>
+    
+          <li>
+            • <strong>Failure feedback with temporary lock</strong>:
+            invalid actions trigger a clear inline message and temporarily disable inputs/buttons (~3s) so users don’t spam-click
+            while reading validation hints.
+          </li>
+    
+          <li>
+            • <strong>“Rubber button” tactile clicks</strong>:
+            key actions across widgets use a shared rubber-press directive for consistent press/hover feedback,
+            so the whole dashboard feels like one system rather than unrelated cards.
+          </li>
+    
+          <li>
+            • <strong>Widget Selector micro-motion</strong>:
+            the selector uses a small state-machine style animation (probe → open → close → retract) and gear rotation cues
+            to make the “enter editing / start placement” workflow feel intentional instead of abrupt.
+          </li>
+    
+          <li>
+            • <strong>Terminal-style intro (Import/Export)</strong>:
+            a short “boot” intro and green flash effect is triggered from the info button, while an internal animation lock prevents
+            re-triggering mid-play.
+          </li>
+    
+          <li>
+            • <strong>Content loading overlays (Fun Facts)</strong>:
+            fetching and navigation use brief overlay emoji states (e.g., thinking / liked) and temporary button locks,
+            avoiding double-requests and keeping transitions smooth.
+          </li>
+    
+          <li>
+            • <strong>Weather polish</strong>:
+            city switching uses a short loading state, settings panel toggles cleanly, and the widget cycles subtle background themes
+            to avoid a “static card” feel while remaining readable.
+          </li>
+    
+          <li>
+            • <strong>Pomodoro motion language</strong>:
+            different modes map to different emoji motion styles (work vs break), plus small pause/reset animations,
+            while the progress ring provides a constant at-a-glance cue.
+          </li>
+    
+          <li>
+            • <strong>Consistency rule</strong>:
+            almost every “animated moment” is paired with an interaction lock (disable buttons while animating),
+            prioritising stability over flashy motion.
+          </li>
+        </ul>
+
+        <div class="callout" style="margin-top: 0.85rem;">
+          <strong style="color: rgba(229,231,235,0.9);">Note:</strong>
+          Animations and transitions across every widget were carefully designed and implemented—try the live demo to discover more small details in context.
+        </div>
+    
+        <!-- Easter egg menu framework (to be filled later) -->
+        <details class="dd-item" id="dd-easter-menu" style="margin-top: 1rem;">
+          <summary>
+            <span class="dd-title"> Easter egg menu</span>
+          </summary>
+        
+          <div class="dd-body">
+            <div class="content-card">
+              <h3 class="project-title" style="margin-bottom: 0.35rem;">Hidden music trigger</h3>
+              <p class="project-summary">
+                There is a small easter egg hidden inside the Text Editor widget. When triggered correctly, it unlocks a
+                secret music button (tooltip: <em>Return to the Millennium</em>) that plays an embedded audio track.
+              </p>
+        
+              <ul class="bullets">
+                <li>• <strong>Step 1</strong>: open <strong>Text Editor</strong> → go to <strong>Recycle Bin</strong>.</li>
+                <li>• <strong>Step 2</strong>: make sure the bin is <strong>empty</strong> (the sequence is only recorded when nothing is inside).</li>
+                <li>• <strong>Step 3</strong>: click the mode buttons in this exact order:
+                  <code>Delete → Recover → Recover → Delete</code>.
+                </li>
+                <li>• <strong>Step 4</strong>: return to the main menu (folder view). A <strong>play</strong> button appears in the top-right.</li>
+                <li>• <strong>Step 5</strong>: click the button to <strong>play</strong> the music; click again to <strong>stop</strong> and reset.</li>
+              </ul>
+        
+              <div class="callout" style="margin-top: 0.85rem;">
+                <strong style="color: rgba(229,231,235,0.9);">Note:</strong>
+                The audio file must be present in the build (the widget loads <code>NewBoys.mp3</code>). If the file is missing or the path changes,
+                the button may appear but no sound will play.
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </details>
+    
+    
+    
+
+  </div>
+</details>
+      
+
+<section id="how-to-run">
+  <div class="section-heading">
+    <div class="section-label">How to run</div>
+    <h2 class="section-title">Reproducibility</h2>
+    <p class="section-desc">
+      This project is already deployed as a live web demo. If you want to reproduce the exact same build locally,
+      clone the pre-built branch and serve it as static files (no setup, no build).
+    </p>
+  </div>
+
+  <div class="content-card">
+    <h3 class="project-title" style="margin-bottom: 0.35rem;">How to run</h3>
+    <pre style="white-space: pre-wrap; color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; margin: 0;">
+# Quick run (recommended)
+# Option A) Use the live demo (GitHub Pages)
+
+# Option B) Reproduce the deployed build locally (pre-built branch)
+# 1) Clone the repository
+git clone https://github.com/Exist-Liang/vue-pegboard.git
+cd vue-pegboard
+
+# 2) Switch to the pre-built branch (same as the deployed site)
+git checkout gh-pages
+
+# 3) Serve as a static site (pick one)
+npx serve .
+# or
+python -m http.server 5173
+    </pre>
+
+    <div class="callout callout-amber" style="margin-top: 0.85rem;">
+      <strong>Practical note:</strong>
+      Opening the HTML directly from the file system may break some browser features. Serving it via a local static server
+      (as above) matches the GitHub Pages environment and avoids asset / audio loading issues.
+    </div>
+  </div>
+
+  <div class="content-card" style="margin-top: 1.1rem;">
+    <h3 class="project-title" style="margin-bottom: 0.35rem;">How to use</h3>
+  
+    <ul class="bullets">
+      <li>
+        • <strong>Path A — You have a JSON backup (fastest)</strong>:
+        open <strong>Import / Export</strong> → click <em>IMPORT</em> → choose your <code>.json</code> file.
+        The dashboard will restore the saved layout and supported widget data automatically.
+      </li>
+  
+      <li>
+        • <strong>Path B — No backup yet (first-time setup)</strong>:
+        use the <strong>Login</strong> widget to <em>Register</em> an account and then log in.
+        This unlocks editing tools (e.g., Widget Selector) and enables user-scoped local storage so your layout and widget states persist on this device.
+      </li>
+  
+      <li>
+        • <strong>Discover widgets</strong>:
+        the full widget list, usage notes, and features are documented in the <strong>Components</strong> section of this portfolio page.
+      </li>
+    </ul>
+  
+    <div class="callout" style="margin-top: 0.85rem;">
+      <strong style="color: rgba(229,231,235,0.9);">Tip:</strong>
+      If you want to share a setup with someone else, export a JSON snapshot first—then they can restore it via the import flow without any manual placement.
+    </div>
+  </div>
+</section>
+
+      <footer class="footer">
+        <span>© <span id="year"></span> EXIST. All rights reserved.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox (click any image to preview) -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lightbox-backdrop" data-close></div>
+  <div class="lightbox-content" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img class="lightbox-img" src="" alt="" />
+  </div>
+</div>
+
+
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== Gallery carousel (auto-rotate every 5s, manual buttons & dots) =====
+    (function () {
+      const root = document.querySelector('[data-carousel]');
+      if (!root) return;
+
+      const slides = Array.from(root.querySelectorAll('.carousel-slide'));
+      const dots = Array.from(root.querySelectorAll('.carousel-dot'));
+      const prevBtn = root.querySelector('[data-prev]');
+      const nextBtn = root.querySelector('[data-next]');
+
+      let idx = 0;
+      let timer = null;
+
+      function show(i) {
+        idx = (i + slides.length) % slides.length;
+        slides.forEach((s, j) => s.classList.toggle('is-active', j === idx));
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === idx));
+      }
+
+      function restart() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => show(idx + 1), 5000);
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', () => { show(idx - 1); restart(); });
+      if (nextBtn) nextBtn.addEventListener('click', () => { show(idx + 1); restart(); });
+
+      dots.forEach((d) => {
+        d.addEventListener('click', () => {
+          const n = Number(d.getAttribute('data-dot'));
+          if (!Number.isNaN(n)) { show(n); restart(); }
+        });
+      });
+      
+
+      // Hover pause (optional)
+      root.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
+      root.addEventListener('mouseleave', () => restart());
+
+      show(0);
+      restart();
+
+      window.addEventListener('load', () => {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+});
+    })();
+
+     // ===== Lightbox (click-to-zoom) =====
+  ;(function () {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox) return;
+
+    const imgEl = lightbox.querySelector('.lightbox-img');
+    const closeBtn = lightbox.querySelector('.lightbox-close');
+    const backdrop = lightbox.querySelector('[data-close]');
+
+    let previousOverflow = '';
+
+    function openLightbox(src, alt) {
+      if (!src) return;
+
+      imgEl.src = src;
+      imgEl.alt = alt || 'Image preview';
+
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+
+      closeBtn.focus({ preventScroll: true });
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains('is-open')) return;
+
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+
+      imgEl.src = '';
+      imgEl.alt = '';
+
+      document.body.style.overflow = previousOverflow || '';
+    }
+
+    // Bind: all images (opt-out with data-no-lightbox)
+    document.querySelectorAll('img').forEach((img) => {
+      if (img.closest('#lightbox')) return;
+      if (img.hasAttribute('data-no-lightbox')) return;
+
+      img.classList.add('is-zoomable');
+      img.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLightbox(img.getAttribute('src'), img.getAttribute('alt'));
+      });
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+    backdrop.addEventListener('click', closeLightbox);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+  </script>
+
+</body>
+</html>

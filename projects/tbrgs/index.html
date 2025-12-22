@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TBRGS – AI-Assisted Traffic Routing – EXIST</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+/* ====== Base styles ====== */
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0f172a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.3);
+      --card-radius: 16px;
+      --max-width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ====== Navbar ====== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.6), transparent);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .nav-brand {
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      position: relative;
+      padding-bottom: 0.15rem;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* ====== Hero section ====== */
+    section {
+      padding: 4rem 0;
+    }
+
+    #hero {
+      padding-top: 3rem;
+      padding-bottom: 4rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 3vw + 1rem, 3rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.15rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .hero-actions{
+  display: flex;
+  flex-direction: column;   /* 两行 */
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.hero-action-row{
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.hero-action-note{
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* ===== Small warning/tooltip icon after Live Demo ===== */
+.demo-hint{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(56,189,248,0.35);
+  background: rgba(56,189,248,0.08);
+  color: rgba(229,231,235,0.9);
+  font-size: 12px;
+  line-height: 1;
+  cursor: help;
+  position: relative;
+  transform: translateY(-1px);
+}
+
+.demo-hint::after{
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,0.25);
+  background: rgba(15,23,42,0.98);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.demo-hint:hover::after,
+.demo-hint:focus::after{
+  opacity: 1;
+}
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-main);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, #38bdf8, #0ea5e9);
+      color: #0b1220;
+      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 24px 60px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-ghost {
+      border-color: var(--border-subtle);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .hero-badge{
+  border-radius: 12px;                 /* 不再是999px那种“按钮感” */
+  padding: 0.12rem 0.55rem;            /* 更紧凑 */
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(56,189,248,0.28);
+  background: rgba(56,189,248,0.06);
+  color: rgba(229,231,235,0.78);
+}
+
+.section-eyebrow{
+  color: var(--accent) !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ===== Make action buttons look more like real CTAs ===== */
+.hero-actions{ 
+  gap: 0.9rem; 
+  margin-top: 1.05rem; 
+}
+
+.btn{
+  padding: 0.72rem 1.35rem;            /* 更大 */
+  font-size: 0.95rem;
+  font-weight: 650;
+  border-radius: 16px;                 /* 改成“按钮圆角”，和tag区分 */
+}
+
+.btn-ghost{
+  border-color: rgba(56,189,248,0.22);
+  background: rgba(15,23,42,0.55);
+  color: rgba(229,231,235,0.78);
+}
+
+.btn-ghost:hover{
+  border-color: rgba(56,189,248,0.55);
+  background: rgba(15,23,42,0.9);
+  color: rgba(229,231,235,0.92);
+}
+
+.two-col{
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1.1rem;
+}
+
+    .hero-aside {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(96, 165, 250, 0.2), transparent 60%),
+                  rgba(15, 23, 42, 0.95);
+      padding: 1.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow:
+        0 18px 50px rgba(15, 23, 42, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-aside-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .hero-aside-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .hero-aside-list li {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+      padding: 0.35rem 0;
+    }
+
+    .hero-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.3rem;
+      background: radial-gradient(circle at center, #f97316, #e11d48);
+    }
+
+    /* ====== Section headings ====== */
+    .section-heading {
+      margin-bottom: 2rem;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* ====== Projects ====== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .projects-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .project-card {
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.92));
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 1.25rem 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .project-tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .project-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .project-summary {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .project-list {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.2rem;
+    }
+
+    .project-list li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.15rem 0;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .project-tech {
+      color: var(--text-muted);
+    }
+
+    .project-links {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .link-chip {
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.98);
+      transition: all 0.18s ease;
+    }
+
+    .link-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    /* ====== About / Skills ====== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.6fr);
+      gap: 2.25rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 800px) {
+      .about-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .about-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .skills-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .skills-heading {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .skills-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .skills-tag {
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ====== Contact & Footer ====== */
+    .contact-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.96);
+      padding: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .contact-list {
+      list-style: none;
+      margin-top: 0.7rem;
+    }
+
+    .contact-list li {
+      padding: 0.25rem 0;
+      font-size: 0.9rem;
+    }
+
+    .contact-link {
+      color: var(--accent);
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      padding: 1.5rem 0 2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+
+    /* ====== Project page extras ====== */
+    .breadcrumbs {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 1.1rem;
+    }
+    .breadcrumbs a {
+      color: var(--accent);
+    }
+    .breadcrumbs a:hover {
+      text-decoration: underline;
+    }
+
+    .project-hero {
+      padding-top: 2.2rem;
+      padding-bottom: 3.2rem;
+    }
+
+    .project-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .project-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .project-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .project-kicker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, #38bdf8, #0ea5e9);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+    }
+
+    .project-title-xl {
+      font-size: clamp(2.1rem, 2.4vw + 1rem, 2.8rem);
+      font-weight: 750;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .project-lead {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+      max-width: 62ch;
+    }
+
+    .quickfacts-card {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), transparent 58%),
+                  rgba(15, 23, 42, 0.95);
+      padding: 1.35rem;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.85);
+    }
+
+    .quickfacts-title {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .quickfacts-list {
+      list-style: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .quickfacts-list li {
+      padding: 0.35rem 0;
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .quickfacts-list li:last-child { border-bottom: none; }
+
+    .q-label {
+      color: rgba(229, 231, 235, 0.85);
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .content-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.94);
+      padding: 1.25rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .bullets {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.2rem;
+    }
+    .bullets li {
+      padding: 0.35rem 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .callout {
+      border-radius: 14px;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 0.9rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 900px) {
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .shot {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.25));
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(156, 163, 175, 0.9);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .mini-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .mini-nav a {
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      transition: all 0.18s ease;
+    }
+
+    .mini-nav a:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+  
+    /* ===== Floating left nav (desktop) ===== */
+    .float-nav{
+      position: fixed;
+      top: 110px; /* avoid sticky navbar */
+      left: max(16px, calc((100vw - var(--max-width)) / 2 - 220px));
+      width: 200px;
+      z-index: 50;
+
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.75);
+      padding: 0.9rem;
+    }
+
+    .float-nav-title{
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .float-nav a{
+      display: block;
+      padding: 0.5rem 0.7rem;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+      background: rgba(2, 6, 23, 0.18);
+      margin: 0.45rem 0;
+      font-size: 0.86rem;
+      transition: all 0.18s ease;
+    }
+
+    .float-nav a:hover{
+      border-color: rgba(56, 189, 248, 0.55);
+      color: rgba(229,231,235,0.92);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    @media (min-width: 1100px){
+      .mini-nav{ display: none; }
+    }
+    @media (max-width: 1099px){
+      .float-nav{ display: none; }
+    }
+
+/* ===== Gallery carousel ===== */
+.carousel{
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.78));
+  overflow: hidden;
+
+  /* one place to control the media height */
+  --carousel-media-h: clamp(300px, 42vw, 560px);
+}
+
+.carousel-stage{
+  position: relative;
+}
+
+/* Put slides in normal flow so caption can sit UNDER the image.
+   Hide non-active slides via display: none (keeps your JS unchanged). */
+.carousel-slide{
+  display: none;
+  flex-direction: column;
+  gap: 0;
+}
+
+.carousel-slide.is-active{
+  display: flex;
+  animation: carouselFadeIn 0.25s ease;
+}
+
+@keyframes carouselFadeIn{
+  from{ opacity: 0; transform: translateY(4px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.carousel-media{
+  height: var(--carousel-media-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to bottom, rgba(2,6,23,0.55), rgba(2,6,23,0.25));
+  padding: 14px;
+}
+
+.carousel-media img{
+  width: 100%;
+  height: 100%;
+
+  /* IMPORTANT: show the whole image (allow letterboxing) */
+  object-fit: contain;
+
+  display: block;
+  border-radius: 16px;
+}
+
+/* Caption is now below the image, not covering it */
+.carousel-caption{
+  margin: 0 14px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(10px);
+  padding: 0.7rem 0.9rem;
+  color: rgba(229,231,235,0.9);
+}
+
+.carousel-caption small{
+  display: block;
+  color: rgba(156, 163, 175, 0.95);
+  margin-top: 0.2rem;
+}
+
+.carousel-btn{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 30px;
+  line-height: 1;
+
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.65);
+  color: rgba(229,231,235,0.9);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  z-index: 3;
+}
+
+.carousel-btn:hover{
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.carousel-btn.prev{ left: 16px; }
+.carousel-btn.next{ right: 16px; }
+
+.carousel-dots{
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+
+.carousel-dot{
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.35);
+  cursor: pointer;
+}
+
+.carousel-dot.is-active{
+  border-color: rgba(56, 189, 248, 0.85);
+  background: rgba(56, 189, 248, 0.6);
+}
+
+    .carousel-btn{
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.carousel-btn.prev{ left: 16px; }
+.carousel-btn.next{ right: 16px; }
+
+.project-hero-grid .hero-aside{
+  margin-top: 56px;  /* 你可以在 48~72px 之间微调 */
+}
+
+details.deepdive{
+  margin-top: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(15,23,42,0.55);
+  box-shadow: 0 0 0 1px rgba(56,189,248,0.08) inset;
+  overflow: hidden;
+}
+
+details.deepdive > summary{
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(229,231,235,0.92);
+  font-weight: 700;
+}
+
+details.deepdive > summary::-webkit-details-marker{ display:none; }
+
+details.deepdive > summary::after{
+  content: "＋";
+  opacity: 0.85;
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+details.deepdive[open] > summary::after{ content: "－"; }
+
+.deepdive-body{
+  padding: 0 16px 16px 16px;
+}
+
+.deepdive-body .content-card{
+  margin-top: 12px;
+}
+
+/* ===== Deep Dive collapsibles ===== */
+.deepdive {
+  margin-top: 1.25rem;
+}
+
+.deepdive > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.94);
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.deepdive > summary::-webkit-details-marker { display: none; }
+
+.deepdive > summary::after {
+  content: "＋";
+  color: rgba(148,163,184,0.9);
+  font-weight: 800;
+}
+
+.deepdive[open] > summary::after { content: "－"; }
+
+.deepdive-body {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* Each inner block (card-like details) */
+.dd-item {
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.94);
+  overflow: hidden;
+}
+
+.dd-item > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dd-item > summary::-webkit-details-marker { display: none; }
+
+.dd-item > summary .dd-title {
+  font-weight: 750;
+  color: rgba(229,231,235,0.92);
+}
+
+.dd-item > summary .dd-meta {
+  color: rgba(148,163,184,0.9);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.dd-item > summary::after{
+  content: "▸";
+  color: rgba(148,163,184,0.9);
+  font-weight: 800;
+  transform: translateY(-1px);
+}
+
+.dd-item[open] > summary::after{
+  content: "▾";
+}
+
+.dd-body{
+  padding: 0 1.25rem 1.15rem 1.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.callout-warm{
+  border: 1px dashed rgba(251, 146, 60, 0.55);   /* orange-400-ish */
+  background: rgba(251, 146, 60, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  color: rgba(226, 232, 240, 0.92);              /* readable on dark bg */
+}
+
+.callout-warm strong{
+  color: rgba(251, 146, 60, 0.95);
+}
+
+.callout-warm .muted{
+  color: rgba(148, 163, 184, 0.95);
+}
+
+.callout-warm code{
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.ml-grid{
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (max-width: 900px){
+  .ml-grid{ grid-template-columns: 1fr; }
+}
+
+.callout-amber{
+  border: 1px dashed rgba(249, 115, 22, 0.55);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.table-wrap{
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.35);
+}
+
+.metrics-table{
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+.metrics-table th,
+.metrics-table td{
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: top;
+  color: rgba(229,231,235,0.9);
+  font-size: 0.95rem;
+}
+.metrics-table th{
+  color: rgba(148,163,184,0.95);
+  font-weight: 700;
+}
+
+.ml-figure{
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.35);
+  overflow: hidden;
+}
+.ml-figure img{
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ml-figure figcaption{
+  padding: 10px 12px;
+  color: rgba(148,163,184,0.95);
+  font-size: 0.9rem;
+}
+
+/* UI deep dive blocks (non-collapsible cards inside Tech) */
+.ui-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (max-width: 980px){
+  .ui-grid{ grid-template-columns: 1fr; }
+}
+
+.ui-block{
+  border-radius: 18px;
+  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(2,6,23,0.35);
+  padding: 14px 14px;
+}
+
+.ui-block .project-title{
+  margin: 0 0 0.45rem 0;
+  font-size: 1.05rem;
+}
+
+.ui-block .project-summary{
+  margin: 0 0 0.75rem 0;
+}
+
+/* optional: make the amber callout a bit calmer for readability */
+.callout.callout-amber{
+  border-color: rgba(251,146,60,0.55);
+  background: rgba(251,146,60,0.08);
+}
+
+/* ===== Lightbox (click-to-zoom for images) ===== */
+.is-zoomable{ cursor: zoom-in; }
+
+.lightbox{
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.lightbox.is-open{ display: flex; }
+
+.lightbox-backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.lightbox-content{
+  position: relative;
+  z-index: 1;
+  max-width: 94vw;
+  max-height: 92vh;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 200, 120, 0.18);
+  background: rgba(2, 6, 23, 0.92);
+  box-shadow: 0 20px 80px rgba(0,0,0,0.55);
+}
+
+.lightbox-img{
+  display: block;
+  max-width: 90vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.lightbox-close{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: rgba(229, 231, 235, 0.95);
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lightbox-close:hover{ background: rgba(15, 23, 42, 0.9); }
+
+
+
+
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="nav-brand">
+          <a href="../../index.html#hero" aria-label="Back to home">EXIST · Portfolio</a>
+        </div>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="../../index.html#hero" class="nav-link">Home</a>
+          <a href="../../index.html#projects" class="nav-link">Projects</a>
+          <a href="../../index.html#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+
+    <nav class="float-nav" aria-label="On this page">
+      <div class="float-nav-title">Jump to</div>
+      <a href="#gallery">Gallery</a>
+      <a href="#overview">Overview</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#tech">Tech</a>
+      <a href="#how-to-run">How to run</a>
+    </nav>
+
+    <main class="container">
+      <div class="breadcrumbs">
+        <a href="../../index.html#projects">← Back to Projects</a>
+      </div>
+
+      <section class="project-hero" id="top">
+        <div class="project-hero-grid">
+          <div>
+            <div class="project-kicker">
+              <span class="project-kicker-dot"></span>
+              <span>AI · Traffic Prediction · Top-K Routing</span>
+            </div>
+      
+            <h1 class="project-title-xl">TBRGS — AI-Assisted Traffic Routing</h1>
+      
+            <p class="project-lead">
+              A traffic-aware route guidance system that predicts near-future flows from SCATS time-series and converts them into dynamic edge weights for top-K pathfinding.
+              Delivered as a Streamlit web demo with an optional PyQt desktop GUI.
+            </p>
+      
+            <div class="hero-badges">
+              <span class="hero-badge">Python</span>
+              <span class="hero-badge">PyTorch</span>
+              <span class="hero-badge">SCATS Time-Series</span>
+              <span class="hero-badge">LSTM / GRU / CNN</span>
+              <span class="hero-badge">A* / UCS / GBFS</span>
+              <span class="hero-badge">OSM + Folium</span>
+              <span class="hero-badge">Streamlit / PyQt GUI</span>
+            </div>
+      
+            <div class="hero-actions">
+              <div class="hero-action-row">
+                <span class="hero-action-note">Open the interactive web demo (Streamlit):</span>
+            
+                <a
+                  href="https://tbrgs-app-us8rbxvwr8wqvnnzzinbcz.streamlit.app/"
+                  class="btn btn-primary"
+                  target="_blank"
+                  rel="noopener"
+                >Live Demo</a>
+            
+                <span
+                  class="demo-hint"
+                  tabindex="0"
+                  aria-label="Performance note"
+                  data-tooltip="Note: Streamlit Cloud may take time to wake up, and online routing can feel slower than local runs."
+                >!</span>
+              </div>
+            
+              <div class="hero-action-row">
+                <span class="hero-action-note">Browse the code and setup instructions on GitHub:</span>
+            
+                <a
+                  href="https://github.com/Exist-Liang/tbrgs-streamlit"
+                  class="btn btn-ghost"
+                  target="_blank"
+                  rel="noopener"
+                >Source</a>
+              </div>
+
+              <div class="hero-action-row">
+                <span class="hero-action-note">Watch the demonstration video:</span>
+              
+                <a
+                  href="https://youtu.be/PgvL_AY_RiQ"
+                  class="btn btn-ghost"
+                  target="_blank"
+                  rel="noopener"
+                >YouTube</a>
+              </div>
+            </div>
+            
+      
+            <div class="mini-nav" aria-label="On this page">
+              <a href="#gallery">Gallery</a>
+              <a href="#overview">Overview</a>
+              <a href="#highlights">Highlights</a>
+              <a href="#tech">Tech</a>
+              <a href="#how-to-run">How to run</a>
+            </div>
+          </div>
+      
+          <aside class="quickfacts-card">
+            <div class="quickfacts-title">Quick facts</div>
+            <ul class="quickfacts-list">
+              <li>
+                <span class="q-label">Type</span>
+                <span>Academic team project (Swinburne COS30019)</span>
+              </li>
+      
+              <li>
+                <span class="q-label">Output</span>
+                <span>Top-5 routes with ETA + map visualisation</span>
+              </li>
+      
+              <li>
+                <span class="q-label">Links</span>
+                <span>Live demo + GitHub repo</span>
+              </li>
+
+              <li>
+                <span class="q-label">Year</span>
+                <span>2025 S2</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="gallery">
+        <div class="section-heading">
+          <div class="section-label">Gallery</div>
+          <h2 class="section-title">Screenshots</h2>
+          <p class="section-desc">A quick visual tour before the deep dive below.</p>
+        </div>
+      
+        <div class="carousel" data-carousel>
+          <div class="carousel-dots" aria-label="Slides">
+            <button class="carousel-dot is-active" type="button" data-dot="0" aria-label="Slide 1"></button>
+            <button class="carousel-dot" type="button" data-dot="1" aria-label="Slide 2"></button>
+            <button class="carousel-dot" type="button" data-dot="2" aria-label="Slide 3"></button>
+            <button class="carousel-dot" type="button" data-dot="3" aria-label="Slide 4"></button>
+          </div>
+      
+          <div class="carousel-stage">
+            <div class="carousel-slide is-active">
+              <div class="carousel-media">
+                <img src="./assets/gallery/tbrgs-web-overview.png" alt="TBRGS Streamlit web interface main screen" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Streamlit Main Page
+                <small>Main layout with input controls and map view.</small>
+              </div>
+            </div>
+      
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/tbrgs-web-result.png" alt="TBRGS Streamlit web interface running example" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Streamlit Result
+                <small>Top routes and interactive map rendered after prediction.</small>
+              </div>
+            </div>
+      
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/tbrgs-desktop-overview.png" alt="TBRGS PyQt desktop GUI main screen" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Desktop GUI Main Page
+                <small>Local desktop interface for selecting parameters and running the pipeline.</small>
+              </div>
+            </div>
+      
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/tbrgs-desktop-result.png" alt="TBRGS PyQt desktop GUI result zoom view" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Desktop Result (Zoom)
+                <small>Zoomed view for clearer interpretation of path segments and markers.</small>
+              </div>
+            </div>
+          </div>
+      
+          <button class="carousel-btn prev" type="button" data-prev aria-label="Previous slide">‹</button>
+          <button class="carousel-btn next" type="button" data-next aria-label="Next slide">›</button>
+        </div>
+      </section>
+
+      <section id="overview">
+        <div class="section-heading">
+          <div class="section-label">Overview</div>
+          <h2 class="section-title">What it is</h2>
+          <p class="section-desc">
+            TBRGS (Traffic-Based Route Guidance System) is an end-to-end, traffic-aware routing system that combines
+            time-series forecasting with graph search. It predicts near-future traffic flow from SCATS data using
+            ML models (LSTM / GRU / CNN), converts predictions into dynamic edge weights (estimated travel time),
+            and generates top-K candidate routes using search algorithms such as A* and UCS.
+            Results are delivered through an interactive Streamlit web interface and visualised on a real map.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <div class="content-card">
+            <h3 class="project-title" style="margin-bottom: 0.35rem;">Project Summary</h3>
+            <p class="project-summary">
+              Developed as a Swinburne COS30019 (Introduction to AI) team project to investigate how predictive modelling
+              can improve route guidance under time-varying traffic conditions. The system uses SCATS traffic time-series
+              from the Boroondara region (15-minute intervals) to estimate congestion-dependent travel time, then applies
+              graph-based search to output the top-5 routes between two SCATS nodes. The interface supports switching
+              between forecasting models and routing algorithms, with results rendered on an interactive map for clarity.
+            </p>
+          </div>
+
+          <div class="content-card">
+            <h3 class="project-title" style="margin-bottom: 0.35rem;">My Contribution</h3>
+            <ul class="bullets">
+              <li>• <strong>Team lead</strong>: Coordinated early planning, defined scope and milestones, and organised task allocation and collaboration.</li>
+              <li>• <strong>Project design</strong>: Owned the end-to-end architecture (data → prediction → edge weights → routing → UI/map output) and key integration decisions.</li>
+              <li>• <strong>QA & project management</strong>: Created and maintained quality checks and a validation workflow, tracked issues/risks, and ensured deliverables were demo-ready.</li>
+              <li>• <strong>Data preparation</strong>: Cleaned and prepared SCATS time-series data (alignment, filtering, and training-ready sequences).</li>
+              <li>• <strong>ML modelling</strong>: Implemented and trained forecasting models in PyTorch (LSTM / GRU) and produced evaluation outputs (loss curves, prediction vs actual, metrics).</li>
+              <li>• <strong>Routing pipeline</strong>: Built the cost/ETA conversion (predicted flow → travel-time edge weights) and integrated graph search (A* / UCS / GBFS) to generate top-5 candidate routes under predicted traffic conditions.</li>
+              <li>• <strong>Visualisation & UI</strong>: Implemented real-map visualisation using OSM + Folium and built the Streamlit web interface (plus an optional PyQt desktop GUI) for clearer route interpretation.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="highlights">
+        <div class="section-heading">
+          <div class="section-label">Highlights</div>
+          <h2 class="section-title">What’s worth noticing</h2>
+          <p class="section-desc">
+            Concrete decisions and results from building a prediction-driven routing system — including model performance,
+            dynamic edge-weight design, and real-map visualisation.
+          </p>
+        </div>
+
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Key outcomes</h3>
+        
+          <ul class="bullets">
+            <li>• <strong>Prediction-driven routing</strong>: Forecasted near-future traffic flow from SCATS time-series and converted it into dynamic edge weights (ETA / travel-time) so routing responds to congestion rather than static distance.</li>
+            <li>• <strong>Model comparison</strong>: Trained and compared LSTM / GRU / CNN, then used the best-performing model as the default option in the demo for more reliable estimates.</li>
+            <li>• <strong>Top-K route generation</strong>: Produced top-5 candidate routes between two SCATS nodes using graph search (A* / UCS / GBFS) and displayed each route’s estimated time for quick comparison.</li>
+            <li>• <strong>Interactive controls</strong>: Users can switch model + algorithm and select time/day inputs, making it easy to explore how predicted traffic changes route choice.</li>
+            <li>• <strong>Real-map visualisation</strong>: Rendered routes on a real map (OSM + Folium) with clear start/end markers and path overlays for interpretability.</li>
+          </ul>
+        
+        </div>
+        
+        <div class="content-card" style="margin-top: 1rem;">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Engineering decisions</h3>
+        
+          <ul class="bullets">
+            <li>• <strong>Data pipeline</strong>: Built a clean training-ready workflow (time alignment, filtering, and sequence generation) to transform raw SCATS readings into stable time-series inputs.</li>
+            <li>• <strong>Graph construction</strong>: Designed a consistent transformation from predicted flow → travel-time cost, so routing algorithms can operate on the same weighted graph representation.</li>
+            <li>• <strong>Map matching</strong>: Addressed noisy / imperfect SCATS node locations by improving node mapping and ensuring routes display correctly on real OSM geometry.</li>
+            <li>• <strong>Reproducible demo</strong>: Packaged pretrained weights and a clear run path so the system can be executed locally, while also supporting a web-first interactive UI for reviewers.</li>
+          </ul>
+        
+        </div>
+      </section>
+
+      <section class="section" id="tech">
+        <div class="section-head">
+          <div class="section-eyebrow">TECH</div>
+          <h2 class="section-title">Deep Dive</h2>
+          <p class="section-desc">
+            A compact technical breakdown of how TBRGS works, including the ML pipeline, routing logic, UI implementation,
+            trade-offs, limitations, and an AI ethics reflection.
+          </p>
+        </div>
+      
+        <!-- Always-visible quick glance -->
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Tech at a glance</h3>
+          <p class="project-summary">
+            Forecast traffic from SCATS time-series (PyTorch) → convert to dynamic edge weights (ETA) → top-K routing with graph search →
+            interactive map output via Streamlit + OSM/Folium (optional PyQt desktop GUI).
+          </p>
+      
+          <div class="hero-badges" style="margin-top: 10px;">
+            <span class="hero-badge">Python</span>
+            <span class="hero-badge">PyTorch</span>
+            <span class="hero-badge">Pandas / NumPy</span>
+            <span class="hero-badge">Streamlit</span>
+            <span class="hero-badge">PyQt</span>
+            <span class="hero-badge">OSM + Folium</span>
+            <span class="hero-badge">A* / UCS / GBFS</span>
+            <span class="hero-badge">LSTM / GRU / CNN</span>
+          </div>
+      
+          <div class="callout" style="margin-top: 0.85rem;">
+            <strong style="color: rgba(229,231,235,0.9);">Note:</strong>
+            The sections below are collapsible to keep the page readable—expand when you want the full technical story.
+          </div>
+        </div>
+      
+       <!-- Collapsible Deep Dive -->
+<details class="deepdive" id="deep-dive">
+  <summary>
+    <span>Expand technical details</span>
+    <span style="color: rgba(148,163,184,0.9); font-weight: 600;">
+      Stack · Flow · ML · UI · Decisions · Limitations · Ethics
+    </span>
+  </summary>
+
+  <div class="deepdive-body">
+
+    <!-- 1) Tech stack -->
+    <details class="dd-item" id="dd-stack">
+      <summary>
+        <span class="dd-title"> Tech stack</span>
+        <span class="dd-meta">Python · PyTorch · Streamlit · OSM/Folium</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          TBRGS is organised as a lightweight pipeline:
+          <strong>SCATS time-series → ML inference → dynamic edge weights (ETA) → top-K routing → map visualisation</strong>.
+          The stack below is chosen to keep the system reproducible (local run) while remaining demo-friendly (web UI).
+        </p>
+    
+        <ul class="bullets">
+          <li>
+            • <strong>Language &amp; runtime</strong>:
+            Python as the single runtime for data processing, model inference, routing logic, and UI integration.
+    
+            <div class="callout-warm">
+              <strong>Why:</strong>
+              <span class="muted">reduces integration friction (one ecosystem), faster iteration for an end-to-end prototype.</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>ML (time-series forecasting)</strong>:
+            PyTorch for defining models (LSTM / GRU / CNN), loading pretrained <code>.pth</code> weights, and running inference on demand.
+    
+            <div class="callout-warm">
+              <strong>Used for:</strong>
+              <span class="muted">predicting near-future traffic flow from historical SCATS sequences (15-minute intervals).</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>Data processing</strong>:
+            Pandas / NumPy for cleaning, alignment, filtering, and turning raw SCATS into training-ready / inference-ready sequences.
+    
+            <div class="callout-warm">
+              <strong>Used for:</strong>
+              <span class="muted">merging SCATS readings with location mapping, handling missing values, and producing consistent model inputs.</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>Routing &amp; search</strong>:
+            Graph-based routing using dynamic travel-time weights; search algorithms include <strong>A*</strong>, <strong>UCS</strong>, and <strong>GBFS</strong> for top-K candidate routes.
+    
+            <div class="callout-warm">
+              <strong>Used for:</strong>
+              <span class="muted">ranking multiple feasible routes under predicted congestion (ETA-driven comparison, not only distance).</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>Mapping &amp; visualisation</strong>:
+            OSM data (PBF) for real-world geometry + Folium for interactive map rendering (route overlays, markers, and readable output).
+    
+            <div class="callout-warm">
+              <strong>Used for:</strong>
+              <span class="muted">making routing outcomes interpretable (what the graph route means in the real world).</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>Web UI</strong>:
+            Streamlit for the interactive demo—model/algorithm/time/node inputs, plus route list + map output in one page.
+    
+            <div class="callout-warm">
+              <strong>Why:</strong>
+              <span class="muted">minimal UI code, fast to deploy for reviewers, and easy to demo comparisons.</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>Desktop UI (optional)</strong>:
+            PyQt (Qt Widgets + WebEngine) for a local GUI option, useful when running fully offline or when you want a heavier desktop flow.
+    
+            <div class="callout-warm">
+              <strong>Role:</strong>
+              <span class="muted">optional alternative front-end; shares the same core prediction + routing pipeline as the web demo.</span>
+            </div>
+          </li>
+    
+          <li>
+            • <strong>Reproducibility assets</strong>:
+            Pretrained weights, config files, and bundled example data allow “clone → install → run” without retraining models.
+    
+            <div class="callout-warm">
+              <strong>Role:</strong>
+              <span class="muted">ensures the demo focuses on system behaviour (prediction→routing), not on re-training overhead.</span>
+            </div>
+          </li>
+        </ul>
+    
+        <div class="callout" style="margin-top: 0.85rem;">
+          <strong style="color: rgba(229,231,235,0.9);">Note:</strong>
+          The Streamlit demo uses the minimal dependency set (for easier deployment). The PyQt desktop GUI is optional and may require extra packages
+          (e.g., PyQt5 + QtWebEngine) depending on your environment.
+        </div>
+      </div>
+    </details>
+    
+
+<!-- 2) Runtime flow -->
+<details class="dd-item" id="dd-flow">
+  <summary>
+    <span class="dd-title"> Runtime flow</span>
+    <span class="dd-meta">Inputs → Prediction → ETA → Top-5 → Map</span>
+  </summary>
+
+  <div class="dd-body">
+    <p class="project-summary">
+      Both the <strong>Streamlit web demo</strong> and the optional <strong>PyQt desktop GUI</strong> execute the same core pipeline:
+      <strong>predict traffic → assign travel-time weights → run top-K routing → render routes on a real map</strong>.
+      The difference is only the front-end layer (inputs + presentation).
+    </p>
+
+    <h4 style="margin: 0.9rem 0 0.45rem; color: rgba(229,231,235,0.92);">User-facing interaction</h4>
+    <ul class="bullets">
+      <li>
+        • <strong>Inputs</strong>: user selects <strong>Model</strong> (LSTM / GRU / CNN), <strong>Algorithm</strong> (GBFS / UCS / A*),
+        <strong>Origin & Destination</strong> (SCATS sites), and <strong>Weekday + Time</strong> (HH:00/15/30/45).
+      </li>
+      <li>
+        • <strong>Action</strong>: user clicks <strong>Run Prediction</strong> (Streamlit) or <strong>Run</strong> (PyQt).
+      </li>
+      <li>
+        • <strong>Outputs</strong>: system returns <strong>Top-5 routes</strong> (each as a node sequence) ranked by <strong>estimated travel time (minutes)</strong>,
+        and renders an <strong>interactive map</strong> with polylines + start/end markers.
+      </li>
+    </ul>
+
+    <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">Step-by-step execution (what happens after you click Run)</h4>
+    <ol class="bullets">
+      <li>
+        • <strong>UI collects parameters</strong><br />
+        <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+          Streamlit stores values in <code>st.session_state</code>; PyQt reads values from combo boxes + time buttons, and persists them into <code>gui_config.json</code>.
+        </span>
+      </li>
+
+      <li>
+        • <strong>Call into the shared core entry point</strong><br />
+        <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+          Front-end calls <code>run_prediction_logic(..., top_k=5)</code> from <code>tbrgs_core.py</code>.
+          Time is normalised from <code>"HH:MM"</code> to a float hour (e.g., 09:30 → 9.5) to match the feature format.
+        </span>
+      </li>
+
+      <li>
+        • <strong>Traffic prediction + travel-time assignment</strong><br />
+        <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+          Core calls <code>assign_travel_times_return()</code> in <code>Cal_cost_all.py</code>, which:
+          (1) loads the pretrained <code>.pth</code> model, (2) builds a 16-step time-series input window per edge/location,
+          (3) predicts near-future flow, then (4) converts flow → speed → travel time (minutes) for each directed edge.
+        </span>
+      </li>
+
+      <li>
+        • <strong>Build the weighted directed graph</strong><br />
+        <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+          <code>tbrgs_core.build_graph_from_df()</code> builds a directed adjacency list:
+          <code>graph[src] = [(tgt, Travel_Time_Min), ...]</code>.
+          Origin/destination SCATS IDs are mapped into internal graph nodes via <code>scats_to_graph_node()</code>.
+        </span>
+      </li>
+
+      <li>
+        • <strong>Run top-K routing under predicted congestion</strong><br />
+        <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+          <code>algorithm.py</code> provides GBFS and A* (k paths). UCS uses a multi-route cost expansion in <code>tbrgs_core.find_multiple_routes()</code>.
+          Returned candidates are ranked by total ETA (and the system applies a small per-edge penalty to avoid overly “zigzag” paths).
+        </span>
+      </li>
+
+      <li>
+        • <strong>Render route list + interactive map</strong><br />
+        <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+          UI prints each route (node sequence + minutes). Then it calls <code>map_generator.generate_map()</code> to draw polylines and markers on a Folium map and saves <code>data/output_map.html</code>.
+          Streamlit embeds that HTML via <code>components.html(...)</code>; PyQt loads it in <code>QWebEngineView</code>.
+        </span>
+      </li>
+    </ol>
+
+    <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">Module interaction map (file-to-file calls)</h4>
+    <pre style="white-space: pre-wrap; color: rgba(148,163,184,0.92); font-size: 0.9rem; line-height: 1.55; margin: 0;">
+UI layer
+  streamlit_app.py / main_gui.py
+      └─ calls tbrgs_core.run_prediction_logic(model, weekday, time_str, origin, destination, algorithm, top_k=5)
+
+Core pipeline
+  tbrgs_core.py
+      ├─ calls Cal_cost_all.assign_travel_times_return(...)  → edges DataFrame with Travel_Time_Min
+      ├─ builds directed graph from Source→Target weights
+      └─ calls algorithm.py (gbfs / astar_k_paths / ucs-style multi-route search)
+
+Visualisation
+  map_generator.py
+      ├─ loads OSM geometry from data/B.osm.pbf (cached)
+      ├─ maps graph edges back to OSM node sequences (Paths&Node_mapped.csv)
+      └─ writes data/output_map.html for embedding (Streamlit / PyQt)
+    </pre>
+
+    <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">Key data inputs & produced artifacts</h4>
+    <ul class="bullets">
+      <li>
+        • <strong>Data inputs</strong>:
+        <code>data/cleaned_scats_data_with_location_code.csv</code> (historical time-series),
+        <code>data/location_id_mapping.csv</code> (Location Code → Location ID),
+        <code>data/Paths&Node_mapped.csv</code> (graph edges + OSM path geometry + path length),
+        <code>data/B.osm.pbf</code> (real road network geometry),
+        <code>data/mapped_scats_nodes.csv</code> (SCATS nodes on map).
+      </li>
+      <li>
+        • <strong>Model assets</strong>:
+        <code>ML/best_lstm_model.pth</code>, <code>ML/best_gru_model.pth</code>, <code>ML/best_cnn_model.pth</code>.
+      </li>
+      <li>
+        • <strong>Artifacts produced at runtime</strong>:
+        predicted flow per edge → <strong>Travel_Time_Min</strong> per directed edge → <strong>Top-5 paths + ETA</strong> → <code>data/output_map.html</code>.
+      </li>
+    </ul>
+
+    <div class="callout" style="margin-top: 0.85rem;">
+      <strong style="color: rgba(229,231,235,0.9);">Performance note:</strong>
+      The first run is usually slower because the app loads large assets (OSM PBF, CSVs, pretrained weights). After that, it becomes faster thanks to caching:
+      Streamlit caches data/base map, and the map/model/data loaders use in-process caching to reuse parsed OSM coordinates and loaded model weights.
+    </div>
+  </div>
+</details>
+
+    <!-- 3) ML training & results -->
+<details class="dd-item" id="dd-ml">
+  <summary>
+    <span class="dd-title"> ML training &amp; results</span>
+    <span class="dd-meta">Loss • Pred vs Actual • Metrics</span>
+  </summary>
+
+  <div class="dd-body">
+    <p class="project-summary">
+      We trained and compared <strong>CNN</strong>, <strong>LSTM</strong>, and <strong>GRU</strong> models to forecast near-future
+      traffic flow from SCATS time-series (15-minute intervals). The selected model is then used by the routing pipeline
+      to estimate congestion-aware travel time (ETA).
+    </p>
+
+    <div class="callout callout-amber" style="margin-top: 0.75rem;">
+      <strong>Dataset &amp; split:</strong> Standard SCATS preprocessing (alignment, filtering, sequence generation) and a
+      <strong>70% / 15% / 15%</strong> split for <strong>train / validation / test</strong> (i.e., 7 : 1.5 : 1.5).
+      <br />
+      <strong>Training artifacts:</strong> We export loss curves and prediction reports to keep results reproducible
+      (e.g., loss curve CSV, prediction CSVs, and validation/test metric reports).
+    </div>
+
+    <div class="ml-grid">
+      <!-- Left: metrics + decision -->
+      <div>
+        <h4 class="project-title" style="font-size: 1.05rem; margin-top: 0.2rem;">Model comparison (test set)</h4>
+
+        <div class="table-wrap">
+          <table class="metrics-table" aria-label="Model comparison metrics">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>MAE ↓</th>
+                <th>RMSE ↓</th>
+                <th>R² ↑</th>
+                <th>Insight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CNN</td>
+                <td>13.48</td>
+                <td>21.18</td>
+                <td>0.9401</td>
+                <td>Captures patterns well, but less precise for pure temporal variability.</td>
+              </tr>
+              <tr>
+                <td>LSTM</td>
+                <td>13.42</td>
+                <td>20.78</td>
+                <td>0.9432</td>
+                <td>Stronger temporal memory than CNN in time-series sequences.</td>
+              </tr>
+              <tr>
+                <td><strong>GRU (selected)</strong></td>
+                <td><strong>12.28</strong></td>
+                <td><strong>18.63</strong></td>
+                <td><strong>0.9560</strong></td>
+                <td><strong>Best overall performer with better generalization and lower complexity.</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout" style="margin-top: 0.75rem;">
+          <strong>Conclusion:</strong> GRU achieved the best overall error metrics and tracks peak traffic volumes
+          more smoothly, which reduces the risk of underestimating congestion during routing.
+        </div>
+      </div>
+
+      <!-- Right: visuals -->
+      <div>
+        <h4 class="project-title" style="font-size: 1.05rem; margin-top: 0.2rem;">Visual evidence(GRU)</h4>
+
+        <figure class="ml-figure">
+          <img src="./assets/ml/loss_curve.png" alt="GRU training and validation loss curve" loading="lazy" />
+          <figcaption>Loss curve (train vs val) — convergence + generalization check.</figcaption>
+        </figure>
+
+        <figure class="ml-figure" style="margin-top: 0.75rem;">
+          <img src="./assets/ml/test_prediction_vs_actual.png" alt="GRU prediction vs actual on test set" loading="lazy" />
+          <figcaption>Prediction vs actual (test) — shows peak tracking under traffic fluctuations.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</details>
+
+
+    <!-- 4) UI implementation -->
+    <details class="dd-item" id="dd-ui">
+      <summary>
+        <span class="dd-title"> UI implementation</span>
+        <span class="dd-meta">Streamlit web application · PyQt desktop application · Folium map output</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          The interface layer of the Traffic-Based Route Guidance System is designed to make routing results interpretable.
+          Instead of presenting routes as only node sequences and numbers, the system converts the selected top five routes
+          into a real-world map overlay using OpenStreetMap road geometry and Folium, then presents the same output through
+          two front ends: a Streamlit web application and a PyQt desktop application. The portfolio website presents the
+          final system through deployment links and representative screenshots, because a static web page cannot execute
+          the full prediction pipeline directly.
+        </p>
+    
+        <!-- Block A -->
+        <div class="content-card" style="margin-top: 0.85rem;">
+          <h4 class="project-title" style="font-size: 1.05rem; margin-bottom: 0.35rem;">
+            A) OpenStreetMap-based map visualisation (route generation on a real map)
+          </h4>
+    
+          <p class="project-summary">
+            A major development effort was implementing a real-world, map-based route visualisation system.
+            We acquired an OpenStreetMap portable database format file covering the Boroondara region.
+            The goal was to transition from static path reporting to dynamic route feedback with geographic context,
+            improving clarity and realism for users.
+          </p>
+    
+          <ul class="bullets">
+            <li>
+              • <strong>Map data acquisition</strong>:
+              an OpenStreetMap portable database format file was used as the underlying road network data source for the target region.
+              This file contains road geometry and connectivity that can be converted into latitude and longitude coordinates for visual rendering.
+            </li>
+    
+            <li>
+              • <strong>SCATS node coordinate recovery and validation</strong>:
+              SCATS detector sites do not provide precise geographic coordinates.
+              To match detector nodes to real intersections, intersections were recovered via fuzzy keyword searching using Google Maps,
+              followed by manual verification and cleanup.
+              After that, GeoPandas-based spatial filtering was used to map each SCATS node to the closest viable OpenStreetMap intersection,
+              while avoiding false positives such as bicycle paths or disconnected lanes.
+            </li>
+    
+            <li>
+              • <strong>Graph modelling approach selection</strong>:
+              two approaches were investigated:
+              <strong>edge-based modelling</strong> (constructing edges from OpenStreetMap ways to preserve directional metadata such as “oneway” tags and road types)
+              and <strong>point-based modelling</strong> (connecting nodes based on proximity to ensure connectivity).
+              Due to project time constraints and coverage limitations, the point-based modelling approach was selected because it enabled full connectivity
+              and smoother integration into the routing pipeline.
+            </li>
+    
+            <li>
+              • <strong>Route geometry mapping (graph route to map polyline)</strong>:
+              after the backend produces a route as a sequence of SCATS nodes, a mapping system converts each SCATS edge into the corresponding sequence of
+              OpenStreetMap nodes using the prepared mapping tables (for example, the mapping file that links a source node and a target node to an OpenStreetMap node list).
+              The OpenStreetMap node identifiers are then converted into latitude and longitude coordinates from the portable database format file,
+              and the final result is rendered as a continuous polyline overlay.
+            </li>
+    
+            <li>
+              • <strong>Folium-based rendering output</strong>:
+              Folium renders the base map and overlays the selected top five candidate routes.
+              The visualisation highlights origin and destination markers, and draws route segments as polylines so the user can visually compare
+              detours, overlaps, and alternative paths.
+            </li>
+          </ul>
+    
+          <div class="callout callout-amber" style="margin-top: 0.85rem;">
+            <strong>Design intent:</strong>
+            The map layer is intended to increase interpretability and trust. Users can see what a node sequence means in the real world,
+            and can judge whether the suggested routes match geographic intuition instead of relying only on a numeric travel-time estimate.
+          </div>
+        </div>
+    
+        <!-- Block B -->
+        <div class="content-card" style="margin-top: 0.85rem;">
+          <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">
+            B) Streamlit web application (streamlit_app.py): inputs, results, and embedded map
+          </h4>
+          <ul class="bullets">
+            <li>
+              • <strong>Two-column layout</strong>:
+              the page is split into a left column for inputs and a right column for the map view (<code>st.columns([3, 7])</code>).<br />
+              <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+                This keeps the workflow linear: configure → run → read routes → inspect the map, without changing pages.
+              </span>
+            </li>
+      
+            <li>
+              • <strong>Input controls (left column)</strong>:
+              users choose the forecasting model (<strong>Long short-term memory</strong>, <strong>Gated recurrent unit</strong>,
+              <strong>Convolutional neural network</strong>), the search algorithm (code options: <code>gbfs</code>, <code>ucs</code>, <code>astar</code>),
+              the origin and destination SCATS sites (formatted as “SCATS identifier – location description”), and the time settings:
+              hour (0–23 slider), minute (00/15/30/45 dropdown), and weekday (radio selection).<br />
+              <span style="color: rgba(148,163,184,0.92); font-size: 0.9rem;">
+                The time string is constructed as <code>HH:MM</code> and passed into the shared pipeline.
+              </span>
+            </li>
+      
+            <li>
+              • <strong>Actions</strong>:
+              a “Randomize Inputs” button assigns random origin, destination, hour, minute, and weekday into Streamlit session state;
+              then “Run Prediction” triggers execution. The web application blocks invalid requests where origin equals destination.
+            </li>
+      
+            <li>
+              • <strong>Outputs (routes + map)</strong>:
+              after <code>run_prediction_logic(..., top_k=5)</code> returns, the web application prints a Top Routes list with:
+              (1) a SCATS node sequence (arrow-separated) and (2) the estimated time in minutes. It then builds
+              <code>path_nodes_list</code> and <code>path_cost_list</code>, calls <code>generate_map(...)</code>, and sets the map path to
+              <code>data/output_map.html</code>.
+            </li>
+      
+            <li>
+              • <strong>Map embedding (right column)</strong>:
+              the map is displayed by reading the generated map file and embedding it via <code>components.html(...)</code>,
+              with a fixed height (650) and scrolling enabled. If the map file does not exist yet, the interface prompts the user
+              to run a prediction first.
+            </li>
+          </ul>
+      
+          <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">
+            C) PyQt desktop graphical user interface (main_gui.py): controls + WebEngine map viewer
+          </h4>
+          <ul class="bullets">
+            <li>
+              • <strong>Window layout</strong>:
+              the desktop application uses a horizontal splitter (<code>QSplitter</code>) to create a left control panel and a right
+              map panel. The map panel is a <code>QWebEngineView</code> that loads <code>data/output_map.html</code> as a local file.
+            </li>
+      
+            <li>
+              • <strong>Control panel fields</strong>:
+              model selection (<code>LSTM</code>, <code>GRU</code>, <code>CNN</code>), algorithm selection (<code>gbfs</code>, <code>ucs</code>, <code>astar</code>),
+              origin and destination SCATS selection (each item displays the SCATS identifier plus its location description),
+              hour input (two-digit text), plus dedicated minute and weekday selections.
+            </li>
+      
+            <li>
+              • <strong>Persistent configuration</strong>:
+              the desktop application loads prior selections from <code>gui_config.json</code> at start-up, and saves current selections back
+              into <code>gui_config.json</code> after a successful run. This supports fast repeated testing without re-entering parameters.
+            </li>
+      
+            <li>
+              • <strong>Base map initialisation</strong>:
+              after the interface is built, the application calls <code>ensure_base_map()</code> so that a node-only base map exists for
+              initial viewing (before any prediction run). This prevents an empty map pane on launch.
+            </li>
+      
+            <li>
+              • <strong>Run behaviour</strong>:
+              the desktop “Run” action calls <code>run_prediction_logic(..., top_k=5)</code>. If routes are found, the application prints each route
+              and its estimated time into the text output panel, then calls <code>generate_map(...)</code> using the returned route nodes and route costs,
+              writes <code>data/output_map.html</code>, and reloads the map in the embedded web view.
+            </li>
+          </ul>
+      
+          <div class="callout" style="margin-top: 0.85rem;">
+            <strong style="color: rgba(229,231,235,0.9);">Implementation detail:</strong>
+            Both interfaces intentionally limit algorithm choices to those with acceptable runtime behaviour in an interactive demo
+            (the desktop application explicitly removes depth-first search in the selection list).
+          </div>
+        </div>
+      </div>
+    </details>
+    
+<!-- 6) Known limitations -->
+<details class="dd-item" id="dd-limitations">
+  <summary>
+    <span class="dd-title"> Known limitations</span>
+    <span class="dd-meta">Runtime performance · Routing imperfections · Reported data and graph constraints</span>
+  </summary>
+
+  <div class="dd-body">
+    <!-- A) Runtime performance -->
+    <div class="content-card" style="margin-top: 0.85rem;">
+      <h4 class="project-title" style="font-size: 1.05rem; margin-bottom: 0.35rem;">
+        A) Runtime performance (deployment and loading behaviour)
+      </h4>
+
+      <ul class="bullets">
+        <li>
+          • <strong>Slow first run is expected</strong>:
+          the first execution is typically slower because the application must load large assets, including the OpenStreetMap portable database format file,
+          multiple mapping tables, and pre-trained model weights. This includes parsing road geometry and preparing coordinate lookups before any route can be drawn.
+        </li>
+
+        <li>
+          • <strong>Online demo can be slower than local execution</strong>:
+          the Streamlit deployment environment can introduce cold-start delays and limited compute resources, which makes both model inference and map generation slower,
+          especially when the server needs to spin up from an idle state.
+        </li>
+
+        <li>
+          • <strong>Map generation is a heavy step</strong>:
+          drawing multiple candidate routes requires converting graph edges to geographic polylines, then writing the full Folium map output as a Hypertext Markup Language file,
+          which is more expensive than printing a numeric result.
+        </li>
+      </ul>
+
+      <div class="callout callout-amber" style="margin-top: 0.85rem;">
+        <strong>What we did to mitigate this:</strong>
+        caching is used to reuse loaded OpenStreetMap coordinates and previously parsed tables during the same session, so subsequent runs become noticeably faster.
+        The user interface also warns that online execution may take longer due to deployment constraints.
+      </div>
+    </div>
+
+    <!-- B) Routing imperfections -->
+    <div class="content-card" style="margin-top: 0.85rem;">
+      <h4 class="project-title" style="font-size: 1.05rem; margin-bottom: 0.35rem;">
+        B) Routing imperfections (behaviour of top five route generation)
+      </h4>
+
+      <ul class="bullets">
+        <li>
+          • <strong>“Top five routes” are not guaranteed to be strongly diverse</strong>:
+          the system focuses on producing multiple feasible candidates quickly for interactive use, but it does not enforce a strict route diversity constraint.
+          As a result, alternative routes may share large overlapping segments, especially in dense areas or when a few edges dominate the travel-time optimum.
+        </li>
+
+        <li>
+          • <strong>Algorithm choices trade optimality for responsiveness</strong>:
+          Greedy Best-First Search prioritises speed and may return routes that are not globally optimal.
+          Uniform Cost Search is optimal with non-negative weights but can expand many states.
+          A-star search depends on heuristic design and can behave differently depending on how strongly the heuristic guides exploration.
+        </li>
+
+        <li>
+          • <strong>Real-world driving constraints are simplified</strong>:
+          the model primarily optimises estimated travel time on graph edges.
+          Practical constraints such as turn restrictions, traffic signals beyond SCATS coverage, lane-level rules, and temporary road closures are not fully modelled,
+          so some routes can be theoretically valid in the graph but less realistic for real driving.
+        </li>
+      </ul>
+
+      <div class="callout" style="margin-top: 0.85rem;">
+        <strong style="color: rgba(229,231,235,0.9);">Why this is acceptable for the demo:</strong>
+        the project goal is to demonstrate how predicted traffic conditions influence route ranking and map-level interpretability,
+        rather than to build a production-grade navigation system with full constraint modelling.
+      </div>
+    </div>
+
+    <!-- C) Reported constraints (do not repeat A/B) -->
+    <div class="content-card" style="margin-top: 0.85rem;">
+      <h4 class="project-title" style="font-size: 1.05rem; margin-bottom: 0.35rem;">
+        C) Constraints described in the report (data coverage and graph size)
+      </h4>
+
+      <ul class="bullets">
+        <li>
+          • <strong>Directional sensitivity is limited by detector coverage</strong>:
+          to maintain strong connectivity, the final graph contains 87 bidirectional edges, but only 16 edges have direction-sensitive traffic behaviour
+          (that is, they have measured traffic detectors for opposite directions on the same road section). For the remaining 71 edges,
+          traffic flow does not change with direction in the dataset, so the system treats both directions similarly for those edges.
+        </li>
+
+        <li>
+          • <strong>Small graph size limits the number of unique paths</strong>:
+          the graph contains a relatively small number of nodes (40 total). When requesting five routes, some origin and destination combinations
+          can return the same route multiple times (or near-identical routes), because the total number of distinct passable paths between those nodes is limited.
+          Randomness in predicted traffic can cause slight variations in estimated travel time, but it cannot create entirely new route options when the graph has few alternatives.
+        </li>
+      </ul>
+
+      <div class="callout callout-amber" style="margin-top: 0.85rem;">
+        <strong>Takeaway:</strong>
+        these limitations are not only algorithmic; they are also structural constraints caused by sensor availability and by the size of the constructed routing graph.
+      </div>
+    </div>
+  </div>
+</details>
+
+    <!-- 7) AI ethics reflection -->
+    <details class="dd-item" id="dd-ethics">
+      <summary>
+        <span class="dd-title"> AI ethics reflection</span>
+        <span class="dd-meta">Transparency · Fairness · Privacy · Responsibility</span>
+      </summary>
+    
+      <div class="dd-body">
+        <p class="project-summary">
+          Building a prediction-driven routing system forces a practical question: when the output looks concrete (a ranked route list and a map polyline),
+          how do we stop users from treating it as certainty? In TBRGS, limitations are not just “bugs to fix”; they expose where assumptions live
+          (data coverage, modelling shortcuts, and what the interface implies). The following reflections describe how I would communicate these assumptions,
+          reduce harm, and make a future deployment more responsible.
+        </p>
+    
+        <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">
+          Transparency: what the system is claiming (and what it is not)
+        </h4>
+        <ul class="bullets">
+          <li>
+            • <strong>Predicted travel time is an estimate under assumed conditions</strong>:
+            the travel-time value is produced by a chain of transformations (forecasted flow → inferred speed → travel time).
+            Each link introduces uncertainty, so the output should be framed as “estimated travel time under predicted traffic,” not as a guaranteed arrival time.
+          </li>
+          <li>
+            • <strong>Interface language shapes user trust</strong>:
+            map-based output is persuasive. A clean polyline and a ranked list can unintentionally signal correctness.
+            A responsible interface should make the predictive nature explicit, and avoid wording that implies certainty.
+          </li>
+          <li>
+            • <strong>Communicating uncertainty without overwhelming the user</strong>:
+            rather than exposing raw model internals, the interface can provide lightweight cues such as “lower confidence” conditions,
+            and brief notes about when predictions are less stable (for example, sparse measurement coverage or uncommon patterns).
+          </li>
+        </ul>
+    
+        <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">
+          Fairness and coverage: uneven reliability becomes an ethical risk
+        </h4>
+        <ul class="bullets">
+          <li>
+            • <strong>Where measurements are weaker, the system can be systematically weaker</strong>:
+            a model can achieve strong overall metrics while still being unreliable for specific regions, road types, or temporal patterns that are underrepresented.
+            In routing, that unevenness is not neutral: it can shape who benefits from “smarter routing” and who receives less reliable guidance.
+          </li>
+          <li>
+            • <strong>Connectivity decisions can amplify representational imbalance</strong>:
+            when graph construction prioritises connectivity under constraints, the resulting network can embed structural assumptions about how traffic behaves.
+            Those assumptions may work well for the majority cases but misrepresent minority cases, creating consistent error patterns.
+          </li>
+          <li>
+            • <strong>Responsible evaluation is not a single number</strong>:
+            beyond a single global score, evaluation should report performance across meaningful slices (region, time-of-day, and road context),
+            so reliability is not overstated for groups or areas where it is weaker.
+          </li>
+        </ul>
+    
+        <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">
+          Privacy and data governance: aggregated data reduces risk, but does not remove obligations
+        </h4>
+        <ul class="bullets">
+          <li>
+            • <strong>The project avoids personal tracking</strong>:
+            the system is built on aggregated traffic measurements rather than individual identifiers, which lowers direct privacy exposure.
+          </li>
+          <li>
+            • <strong>Governance still matters</strong>:
+            even when the data is aggregated, a responsible deployment should document what data sources are used, how they are transformed,
+            and what is stored or cached at runtime. This matters for auditability, trust, and future extensions of the system.
+          </li>
+          <li>
+            • <strong>Future feature creep increases sensitivity</strong>:
+            adding richer context (for example, integrating external location signals or behavioural proxies) can change the privacy profile quickly.
+            A clear boundary on acceptable data types should exist before new inputs are introduced.
+          </li>
+        </ul>
+    
+        <h4 style="margin: 1rem 0 0.45rem; color: rgba(229,231,235,0.92);">
+          Responsibility and downstream impact: optimisation has side effects
+        </h4>
+        <ul class="bullets">
+          <li>
+            • <strong>Routing changes behaviour</strong>:
+            a system that consistently recommends faster paths can shift traffic flows at scale. Even if the optimisation target is “time,”
+            the social impact can include spillover into residential streets, noise, and safety concerns.
+          </li>
+          <li>
+            • <strong>Decision support is safer than decision replacement</strong>:
+            in a real deployment, the system should be positioned as advisory. Guardrails and user agency matter more than pure optimisation,
+            especially when predictive uncertainty is present.
+          </li>
+          <li>
+            • <strong>Accountability requires traceability</strong>:
+            a responsible system should log the configuration used to produce an output (model choice, time input, algorithm choice),
+            and support a feedback channel so failures are not invisible. This turns “limitations” into actionable improvement cycles.
+          </li>
+        </ul>
+    
+        <div class="callout callout-amber" style="margin-top: 0.85rem;">
+          <strong>Ethics, in practice:</strong>
+          the most useful ethical work here is not abstract principles—it is making assumptions visible, being honest about uncertainty,
+          and designing the interface so that users do not mistake a clean visual output for guaranteed truth.
+        </div>
+      </div>
+    </details>
+    
+    
+
+  </div>
+</details>
+      
+
+<section id="how-to-run">
+  <div class="section-heading">
+    <div class="section-label">How to run</div>
+    <h2 class="section-title">Reproducibility</h2>
+    <p class="section-desc">
+      Minimal, copy-paste friendly steps to run the project locally. Full setup notes and file details are documented in the GitHub repository README.
+    </p>
+  </div>
+
+  <div class="content-card">
+    <pre style="white-space: pre-wrap; color: var(--text-muted); font-size: 0.9rem; line-height: 1.55; margin: 0;">
+# Local run (quick start)
+# 1) Clone the repository
+git clone https://github.com/Exist-Liang/tbrgs-streamlit.git
+cd tbrgs-streamlit
+
+# 2) Create and activate a virtual environment (recommended)
+python -m venv .venv
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
+# Windows (cmd):        .venv\Scripts\activate
+# macOS/Linux:          source .venv/bin/activate
+
+# 3) Install dependencies for the Streamlit web application
+pip install -r requirements.txt
+
+# Optional: install extra dependencies for the PyQt desktop application
+pip install PyQt5 PyQtWebEngine
+
+# 4A) Run the Streamlit web application locally
+streamlit run streamlit_app.py
+
+# 4B) Run the PyQt desktop application locally
+python main_gui.py
+    </pre>
+
+    <div class="callout callout-amber" style="margin-top: 0.85rem;">
+      <strong>Practical note:</strong>
+      The first run may take longer because the application loads large assets (OpenStreetMap network files, mapping tables, and pretrained model weights).
+      Subsequent runs in the same session are typically faster because data and map resources can be reused.
+    </div>
+  </div>
+
+  <div class="content-card" style="margin-top: 1.1rem;">
+    <h3 class="project-title" style="margin-bottom: 0.35rem;">How to use</h3>
+
+    <ul class="bullets">
+      <li>
+        • <strong>Step 1 — Choose an interface:</strong>
+        open the Streamlit web application (recommended for review) or launch the PyQt desktop graphical user interface (local run).
+      </li>
+
+      <li>
+        • <strong>Step 2 — Select a forecasting model:</strong>
+        choose Convolutional neural network, Long short-term memory, or Gated recurrent unit.
+      </li>
+
+      <li>
+        • <strong>Step 3 — Configure routing:</strong>
+        select Greedy Best-First Search, Uniform Cost Search, or A-star search, then choose origin and destination SCATS sites.
+      </li>
+
+      <li>
+        • <strong>Step 4 — Set the time:</strong>
+        select weekday and time, where the minute value is 00, 15, 30, or 45 to match the SCATS 15-minute interval format.
+      </li>
+
+      <li>
+        • <strong>Step 5 — Run prediction and routing:</strong>
+        click “Run Prediction” in the Streamlit web application or “Run” in the PyQt desktop graphical user interface to generate results.
+      </li>
+
+      <li>
+        • <strong>Step 6 — Inspect outputs:</strong>
+        compare the ranked top five routes (node sequences and estimated travel time in minutes) and examine the interactive map with route polylines and start and end markers.
+      </li>
+    </ul>
+
+    <div class="callout" style="margin-top: 0.85rem;">
+      <strong style="color: rgba(229,231,235,0.9);">Tip:</strong>
+      For the fastest review, try two different time settings for the same origin and destination, then compare how route ranking and estimated travel time change under different predicted traffic conditions.
+    </div>
+  </div>
+</section>
+
+      <footer class="footer">
+        <span>© <span id="year"></span> EXIST. All rights reserved.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox (click any image to preview) -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lightbox-backdrop" data-close></div>
+  <div class="lightbox-content" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img class="lightbox-img" src="" alt="" />
+  </div>
+</div>
+
+
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== Gallery carousel (auto-rotate every 5s, manual buttons & dots) =====
+    (function () {
+      const root = document.querySelector('[data-carousel]');
+      if (!root) return;
+
+      const slides = Array.from(root.querySelectorAll('.carousel-slide'));
+      const dots = Array.from(root.querySelectorAll('.carousel-dot'));
+      const prevBtn = root.querySelector('[data-prev]');
+      const nextBtn = root.querySelector('[data-next]');
+
+      let idx = 0;
+      let timer = null;
+
+      function show(i) {
+        idx = (i + slides.length) % slides.length;
+        slides.forEach((s, j) => s.classList.toggle('is-active', j === idx));
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === idx));
+      }
+
+      function restart() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => show(idx + 1), 5000);
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', () => { show(idx - 1); restart(); });
+      if (nextBtn) nextBtn.addEventListener('click', () => { show(idx + 1); restart(); });
+
+      dots.forEach((d) => {
+        d.addEventListener('click', () => {
+          const n = Number(d.getAttribute('data-dot'));
+          if (!Number.isNaN(n)) { show(n); restart(); }
+        });
+      });
+      
+
+      // Hover pause (optional)
+      root.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
+      root.addEventListener('mouseleave', () => restart());
+
+      show(0);
+      restart();
+
+      window.addEventListener('load', () => {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+});
+    })();
+
+     // ===== Lightbox (click-to-zoom) =====
+  ;(function () {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox) return;
+
+    const imgEl = lightbox.querySelector('.lightbox-img');
+    const closeBtn = lightbox.querySelector('.lightbox-close');
+    const backdrop = lightbox.querySelector('[data-close]');
+
+    let previousOverflow = '';
+
+    function openLightbox(src, alt) {
+      if (!src) return;
+
+      imgEl.src = src;
+      imgEl.alt = alt || 'Image preview';
+
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+
+      closeBtn.focus({ preventScroll: true });
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains('is-open')) return;
+
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+
+      imgEl.src = '';
+      imgEl.alt = '';
+
+      document.body.style.overflow = previousOverflow || '';
+    }
+
+    // Bind: all images (opt-out with data-no-lightbox)
+    document.querySelectorAll('img').forEach((img) => {
+      if (img.closest('#lightbox')) return;
+      if (img.hasAttribute('data-no-lightbox')) return;
+
+      img.classList.add('is-zoomable');
+      img.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLightbox(img.getAttribute('src'), img.getAttribute('alt'));
+      });
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+    backdrop.addEventListener('click', closeLightbox);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+  </script>
+
+</body>
+</html>

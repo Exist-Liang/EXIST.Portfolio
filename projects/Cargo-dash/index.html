@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cargo Dash — Chaotic Factory Dispatcher – EXIST</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+/* ====== Base styles ====== */
+    :root {
+      --bg: #050816;
+      --bg-elevated: #0f172a;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: rgba(148, 163, 184, 0.3);
+      --card-radius: 16px;
+      --max-width: 1180px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* ====== Navbar ====== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.6), transparent);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    .navbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 1.5rem;
+      max-width: var(--max-width);
+      margin: 0 auto;
+    }
+
+    .nav-brand {
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 0.9rem;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      position: relative;
+      padding-bottom: 0.15rem;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* ====== Hero section ====== */
+    section {
+      padding: 4rem 0;
+    }
+
+    #hero {
+      padding-top: 3rem;
+      padding-bottom: 4rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .hero-title {
+      font-size: clamp(2.3rem, 3vw + 1rem, 3rem);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-badge {
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      padding: 0.15rem 0.75rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .hero-actions{
+  display: flex;
+  flex-direction: column;   /* 两行 */
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.hero-action-row{
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.hero-action-note{
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+/* ===== Small warning/tooltip icon after Live Demo ===== */
+.demo-hint{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(56,189,248,0.35);
+  background: rgba(56,189,248,0.08);
+  color: rgba(229,231,235,0.9);
+  font-size: 12px;
+  line-height: 1;
+  cursor: help;
+  position: relative;
+  transform: translateY(-1px);
+}
+
+.demo-hint::after{
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 10px);
+  transform: translateX(-50%);
+  width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(148,163,184,0.25);
+  background: rgba(15,23,42,0.98);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.demo-hint:hover::after,
+.demo-hint:focus::after{
+  opacity: 1;
+}
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-main);
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, #38bdf8, #0ea5e9);
+      color: #0b1220;
+      box-shadow: 0 18px 40px rgba(56, 189, 248, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 24px 60px rgba(56, 189, 248, 0.45);
+    }
+
+    .btn-ghost {
+      border-color: var(--border-subtle);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .hero-badge{
+  border-radius: 12px;                 /* 不再是999px那种“按钮感” */
+  padding: 0.12rem 0.55rem;            /* 更紧凑 */
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(56,189,248,0.28);
+  background: rgba(56,189,248,0.06);
+  color: rgba(229,231,235,0.78);
+}
+
+.section-eyebrow{
+  color: var(--accent) !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* ===== Make action buttons look more like real CTAs ===== */
+.hero-actions{ 
+  gap: 0.9rem; 
+  margin-top: 1.05rem; 
+}
+
+.btn{
+  padding: 0.72rem 1.35rem;            /* 更大 */
+  font-size: 0.95rem;
+  font-weight: 650;
+  border-radius: 16px;                 /* 改成“按钮圆角”，和tag区分 */
+}
+
+.btn-ghost{
+  border-color: rgba(56,189,248,0.22);
+  background: rgba(15,23,42,0.55);
+  color: rgba(229,231,235,0.78);
+}
+
+.btn-ghost:hover{
+  border-color: rgba(56,189,248,0.55);
+  background: rgba(15,23,42,0.9);
+  color: rgba(229,231,235,0.92);
+}
+
+.two-col{
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 1.1rem;
+}
+
+    .hero-aside {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.18), transparent 55%),
+                  radial-gradient(circle at bottom, rgba(96, 165, 250, 0.2), transparent 60%),
+                  rgba(15, 23, 42, 0.95);
+      padding: 1.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow:
+        0 18px 50px rgba(15, 23, 42, 0.85),
+        0 0 0 1px rgba(15, 23, 42, 0.9);
+    }
+
+    .hero-aside-title {
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .hero-aside-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .hero-aside-list li {
+      display: flex;
+      gap: 0.55rem;
+      align-items: flex-start;
+      padding: 0.35rem 0;
+    }
+
+    .hero-dot {
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 999px;
+      margin-top: 0.3rem;
+      background: radial-gradient(circle at center, #f97316, #e11d48);
+    }
+
+    /* ====== Section headings ====== */
+    .section-heading {
+      margin-bottom: 2rem;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+    }
+
+    /* ====== Projects ====== */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .projects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .projects-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .project-card {
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.92));
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      padding: 1.25rem 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    .project-tag-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .project-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .project-summary {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .project-list {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.2rem;
+    }
+
+    .project-list li {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      padding: 0.15rem 0;
+    }
+
+    .project-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      font-size: 0.78rem;
+    }
+
+    .project-tech {
+      color: var(--text-muted);
+    }
+
+    .project-links {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .link-chip {
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.98);
+      transition: all 0.18s ease;
+    }
+
+    .link-chip:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    /* ====== About / Skills ====== */
+    .about-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.6fr);
+      gap: 2.25rem;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 800px) {
+      .about-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .about-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .skills-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.95);
+      padding: 1.25rem;
+      font-size: 0.9rem;
+    }
+
+    .skills-heading {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+
+    .skills-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .skills-tag {
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* ====== Contact & Footer ====== */
+    .contact-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.96);
+      padding: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .contact-list {
+      list-style: none;
+      margin-top: 0.7rem;
+    }
+
+    .contact-list li {
+      padding: 0.25rem 0;
+      font-size: 0.9rem;
+    }
+
+    .contact-link {
+      color: var(--accent);
+    }
+
+    .contact-link:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      padding: 1.5rem 0 2rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+
+    /* ====== Project page extras ====== */
+    .breadcrumbs {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 1.1rem;
+    }
+    .breadcrumbs a {
+      color: var(--accent);
+    }
+    .breadcrumbs a:hover {
+      text-decoration: underline;
+    }
+
+    .project-hero {
+      padding-top: 2.2rem;
+      padding-bottom: 3.2rem;
+    }
+
+    .project-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .project-hero-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .project-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+    .project-kicker-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at center, #38bdf8, #0ea5e9);
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+    }
+
+    .project-title-xl {
+      font-size: clamp(2.1rem, 2.4vw + 1rem, 2.8rem);
+      font-weight: 750;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .project-lead {
+      font-size: 1.02rem;
+      color: var(--text-muted);
+      margin-bottom: 1.4rem;
+      max-width: 62ch;
+    }
+
+    .quickfacts-card {
+      border-radius: 1.25rem;
+      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), transparent 58%),
+                  rgba(15, 23, 42, 0.95);
+      padding: 1.35rem;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.85);
+    }
+
+    .quickfacts-title {
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .quickfacts-list {
+      list-style: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .quickfacts-list li {
+      padding: 0.35rem 0;
+      display: grid;
+      grid-template-columns: 98px 1fr;
+      gap: 0.75rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    .quickfacts-list li:last-child { border-bottom: none; }
+
+    .q-label {
+      color: rgba(229, 231, 235, 0.85);
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .content-card {
+      border-radius: var(--card-radius);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.94);
+      padding: 1.25rem;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 800px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .bullets {
+      list-style: none;
+      padding-left: 0;
+      margin-top: 0.2rem;
+    }
+    .bullets li {
+      padding: 0.35rem 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .callout {
+      border-radius: 14px;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.08);
+      padding: 0.9rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 900px) {
+      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .shot {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: linear-gradient(to bottom, rgba(2, 6, 23, 0.55), rgba(2, 6, 23, 0.25));
+      min-height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(156, 163, 175, 0.9);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .mini-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.85rem;
+    }
+
+    .mini-nav a {
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      transition: all 0.18s ease;
+    }
+
+    .mini-nav a:hover {
+      border-color: var(--accent);
+      color: var(--text-main);
+      background: rgba(15, 23, 42, 1);
+    }
+
+  
+    /* ===== Floating left nav (desktop) ===== */
+    .float-nav{
+      position: fixed;
+      top: 110px; /* avoid sticky navbar */
+      left: max(16px, calc((100vw - var(--max-width)) / 2 - 220px));
+      width: 200px;
+      z-index: 50;
+
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, 0.75);
+      padding: 0.9rem;
+    }
+
+    .float-nav-title{
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--text-muted);
+      margin-bottom: 0.6rem;
+    }
+
+    .float-nav a{
+      display: block;
+      padding: 0.5rem 0.7rem;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+      background: rgba(2, 6, 23, 0.18);
+      margin: 0.45rem 0;
+      font-size: 0.86rem;
+      transition: all 0.18s ease;
+    }
+
+    .float-nav a:hover{
+      border-color: rgba(56, 189, 248, 0.55);
+      color: rgba(229,231,235,0.92);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    @media (min-width: 1100px){
+      .mini-nav{ display: none; }
+    }
+    @media (max-width: 1099px){
+      .float-nav{ display: none; }
+    }
+
+/* ===== Gallery carousel ===== */
+.carousel{
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: linear-gradient(to bottom, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.78));
+  overflow: hidden;
+
+  /* one place to control the media height */
+  --carousel-media-h: clamp(300px, 42vw, 560px);
+}
+
+.carousel-stage{
+  position: relative;
+}
+
+/* Put slides in normal flow so caption can sit UNDER the image.
+   Hide non-active slides via display: none (keeps your JS unchanged). */
+.carousel-slide{
+  display: none;
+  flex-direction: column;
+  gap: 0;
+}
+
+.carousel-slide.is-active{
+  display: flex;
+  animation: carouselFadeIn 0.25s ease;
+}
+
+@keyframes carouselFadeIn{
+  from{ opacity: 0; transform: translateY(4px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.carousel-media{
+  height: var(--carousel-media-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to bottom, rgba(2,6,23,0.55), rgba(2,6,23,0.25));
+  padding: 14px;
+}
+
+.carousel-media img{
+  width: 100%;
+  height: 100%;
+
+  /* IMPORTANT: show the whole image (allow letterboxing) */
+  object-fit: contain;
+
+  display: block;
+  border-radius: 16px;
+}
+
+/* Caption is now below the image, not covering it */
+.carousel-caption{
+  margin: 0 14px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(2, 6, 23, 0.55);
+  backdrop-filter: blur(10px);
+  padding: 0.7rem 0.9rem;
+  color: rgba(229,231,235,0.9);
+}
+
+.carousel-caption small{
+  display: block;
+  color: rgba(156, 163, 175, 0.95);
+  margin-top: 0.2rem;
+}
+
+.carousel-btn{
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 30px;
+  line-height: 1;
+
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.65);
+  color: rgba(229,231,235,0.9);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  z-index: 3;
+}
+
+.carousel-btn:hover{
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(15, 23, 42, 0.9);
+}
+
+.carousel-btn.prev{ left: 16px; }
+.carousel-btn.next{ right: 16px; }
+
+.carousel-dots{
+  position: absolute;
+  left: 18px;
+  top: 14px;
+  display: flex;
+  gap: 8px;
+  z-index: 4;
+}
+
+.carousel-dot{
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(2, 6, 23, 0.35);
+  cursor: pointer;
+}
+
+.carousel-dot.is-active{
+  border-color: rgba(56, 189, 248, 0.85);
+  background: rgba(56, 189, 248, 0.6);
+}
+
+    .carousel-btn{
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.carousel-btn.prev{ left: 16px; }
+.carousel-btn.next{ right: 16px; }
+
+.project-hero-grid .hero-aside{
+  margin-top: 56px;  /* 你可以在 48~72px 之间微调 */
+}
+
+details.deepdive{
+  margin-top: 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(15,23,42,0.55);
+  box-shadow: 0 0 0 1px rgba(56,189,248,0.08) inset;
+  overflow: hidden;
+}
+
+details.deepdive > summary{
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(229,231,235,0.92);
+  font-weight: 700;
+}
+
+details.deepdive > summary::-webkit-details-marker{ display:none; }
+
+details.deepdive > summary::after{
+  content: "＋";
+  opacity: 0.85;
+  font-size: 18px;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+details.deepdive[open] > summary::after{ content: "－"; }
+
+.deepdive-body{
+  padding: 0 16px 16px 16px;
+}
+
+.deepdive-body .content-card{
+  margin-top: 12px;
+}
+
+/* ===== Deep Dive collapsibles ===== */
+.deepdive {
+  margin-top: 1.25rem;
+}
+
+.deepdive > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.94);
+  padding: 1rem 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.deepdive > summary::-webkit-details-marker { display: none; }
+
+.deepdive > summary::after {
+  content: "＋";
+  color: rgba(148,163,184,0.9);
+  font-weight: 800;
+}
+
+.deepdive[open] > summary::after { content: "－"; }
+
+.deepdive-body {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+/* Each inner block (card-like details) */
+.dd-item {
+  border-radius: var(--card-radius);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.94);
+  overflow: hidden;
+}
+
+.dd-item > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.dd-item > summary::-webkit-details-marker { display: none; }
+
+.dd-item > summary .dd-title {
+  font-weight: 750;
+  color: rgba(229,231,235,0.92);
+}
+
+.dd-item > summary .dd-meta {
+  color: rgba(148,163,184,0.9);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.dd-item > summary::after{
+  content: "▸";
+  color: rgba(148,163,184,0.9);
+  font-weight: 800;
+  transform: translateY(-1px);
+}
+
+.dd-item[open] > summary::after{
+  content: "▾";
+}
+
+.dd-body{
+  padding: 0 1.25rem 1.15rem 1.25rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.callout-warm{
+  border: 1px dashed rgba(251, 146, 60, 0.55);   /* orange-400-ish */
+  background: rgba(251, 146, 60, 0.08);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  color: rgba(226, 232, 240, 0.92);              /* readable on dark bg */
+}
+
+.callout-warm strong{
+  color: rgba(251, 146, 60, 0.95);
+}
+
+.callout-warm .muted{
+  color: rgba(148, 163, 184, 0.95);
+}
+
+.callout-warm code{
+  color: rgba(226, 232, 240, 0.92);
+}
+
+.ml-grid{
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+@media (max-width: 900px){
+  .ml-grid{ grid-template-columns: 1fr; }
+}
+
+.callout-amber{
+  border: 1px dashed rgba(249, 115, 22, 0.55);
+  background: rgba(249, 115, 22, 0.08);
+}
+
+.table-wrap{
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.35);
+}
+
+.metrics-table{
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+.metrics-table th,
+.metrics-table td{
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  vertical-align: top;
+  color: rgba(229,231,235,0.9);
+  font-size: 0.95rem;
+}
+.metrics-table th{
+  color: rgba(148,163,184,0.95);
+  font-weight: 700;
+}
+
+.ml-figure{
+  margin: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(2, 6, 23, 0.35);
+  overflow: hidden;
+}
+.ml-figure img{
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.ml-figure figcaption{
+  padding: 10px 12px;
+  color: rgba(148,163,184,0.95);
+  font-size: 0.9rem;
+}
+
+/* UI deep dive blocks (non-collapsible cards inside Tech) */
+.ui-grid{
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 12px;
+}
+@media (max-width: 980px){
+  .ui-grid{ grid-template-columns: 1fr; }
+}
+
+.ui-block{
+  border-radius: 18px;
+  border: 1px solid rgba(148,163,184,0.18);
+  background: rgba(2,6,23,0.35);
+  padding: 14px 14px;
+}
+
+.ui-block .project-title{
+  margin: 0 0 0.45rem 0;
+  font-size: 1.05rem;
+}
+
+.ui-block .project-summary{
+  margin: 0 0 0.75rem 0;
+}
+
+/* optional: make the amber callout a bit calmer for readability */
+.callout.callout-amber{
+  border-color: rgba(251,146,60,0.55);
+  background: rgba(251,146,60,0.08);
+}
+
+/* ===== Lightbox (click-to-zoom for images) ===== */
+.is-zoomable{ cursor: zoom-in; }
+
+.lightbox{
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+
+.lightbox.is-open{ display: flex; }
+
+.lightbox-backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.lightbox-content{
+  position: relative;
+  z-index: 1;
+  max-width: 94vw;
+  max-height: 92vh;
+  padding: 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 200, 120, 0.18);
+  background: rgba(2, 6, 23, 0.92);
+  box-shadow: 0 20px 80px rgba(0,0,0,0.55);
+}
+
+.lightbox-img{
+  display: block;
+  max-width: 90vw;
+  max-height: 84vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.lightbox-close{
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.72);
+  color: rgba(229, 231, 235, 0.95);
+  font-size: 28px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lightbox-close:hover{ background: rgba(15, 23, 42, 0.9); }
+
+
+
+
+
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="navbar">
+      <div class="navbar-inner">
+        <div class="nav-brand">
+          <a href="../../index.html#hero" aria-label="Back to home">EXIST · Portfolio</a>
+        </div>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="../../index.html#hero" class="nav-link">Home</a>
+          <a href="../../index.html#projects" class="nav-link">Projects</a>
+          <a href="../../index.html#contact" class="nav-link">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+
+    <nav class="float-nav" aria-label="On this page">
+      <div class="float-nav-title">Jump to</div>
+      <a href="#gallery">Gallery</a>
+      <a href="#overview">Overview</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#tech">Tech</a>
+      <a href="#how-to-run">How to run</a>
+    </nav>
+
+    <main class="container">
+      <div class="breadcrumbs">
+        <a href="../../index.html#projects">← Back to Projects</a>
+      </div>
+
+      <section class="project-hero" id="top">
+        <div class="project-hero-grid">
+          <div>
+            <div class="project-kicker">
+              <span class="project-kicker-dot"></span>
+              <span>Unity · 2D/3D · Systems Design · C# · SDG 8</span>
+            </div>
+      
+            <h1 class="project-title-xl">Cargo Dash — Chaotic Factory Dispatcher</h1>
+      
+            <p class="project-lead">
+              A chaotic factory-dispatcher game where you keep production flowing: carry up to 3 cargos, match labels to receiving ports,
+              and prevent backlog from hitting the limit—while hazards (water leaks, drones, lockdown walls) constantly disrupt your route.
+            </p>
+      
+            <div class="hero-badges">
+              <span class="hero-badge">Unity</span>
+              <span class="hero-badge">C#</span>
+              <span class="hero-badge">Web Build (itch.io)</span>
+              <span class="hero-badge">2D + 3D</span>
+              <span class="hero-badge">Object Pooling</span>
+              <span class="hero-badge">Weighted Random Events</span>
+              <span class="hero-badge">Juice / UI Feedback</span>
+              <span class="hero-badge">UN SDG 8</span>
+            </div>
+      
+            <div class="hero-actions">
+              <div class="hero-action-row">
+                <span class="hero-action-note">Play the web build (recommended in fullscreen):</span>
+            
+                <a
+                  href="https://jnulakollie.itch.io/cargo-dash"
+                  class="btn btn-primary"
+                  target="_blank"
+                  rel="noopener"
+                >Play Now</a>
+            
+                <span
+                  class="demo-hint"
+                  tabindex="0"
+                  aria-label="Fullscreen note"
+                  data-tooltip="Tip: itch.io web builds feel best in fullscreen. If the UI looks cropped, refresh after toggling fullscreen."
+                >!</span>
+              </div>
+
+              <div class="hero-action-row">
+                <span class="hero-action-note">Watch the demonstration video:</span>
+              
+                <a
+                  href="https://youtu.be/Whh2YIbMBH4"
+                  class="btn btn-ghost"
+                  target="_blank"
+                  rel="noopener"
+                >YouTube</a>
+              </div>
+      
+            <div class="mini-nav" aria-label="On this page">
+              <a href="#gallery">Gallery</a>
+              <a href="#overview">Overview</a>
+              <a href="#highlights">Highlights</a>
+              <a href="#tech">Tech</a>
+              <a href="#how-to-run">How to run</a>
+            </div>
+          </div>
+        </div>
+      
+          <aside class="quickfacts-card">
+            <div class="quickfacts-title">Quick facts</div>
+            <ul class="quickfacts-list">
+              <li>
+                <span class="q-label">Type</span>
+                <span>Academic team project</span>
+              </li>
+            
+              <li>
+                <span class="q-label">Duration</span>
+                <span>~6 weeks</span>
+              </li>
+            
+              <li>
+                <span class="q-label">Platform</span>
+                <span>HTML5 web build (itch.io)</span>
+              </li>
+            
+              <li>
+                <span class="q-label">Core loop</span>
+                <span>Deliver labelled cargo → keep backlog under the limit</span>
+              </li>
+            
+              <li>
+                <span class="q-label">My role</span>
+                <span>Gameplay & systems · QA · polish</span>
+              </li>
+
+              <li>
+                <span class="q-label">Genre</span>
+                <span>Puzzle Platformer · Strategy / Management</span>
+              </li>
+
+              <li>
+                <span class="q-label">Year</span>
+                <span>2025 S3</span>
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section id="gallery">
+        <div class="section-heading">
+          <div class="section-label">Gallery</div>
+          <h2 class="section-title">Screenshots</h2>
+          <p class="section-desc">A quick visual tour before the deep dive below.</p>
+        </div>
+      
+        <div class="carousel" data-carousel>
+          <div class="carousel-dots" aria-label="Slides">
+            <button class="carousel-dot is-active" type="button" data-dot="0" aria-label="Slide 1"></button>
+            <button class="carousel-dot" type="button" data-dot="1" aria-label="Slide 2"></button>
+            <button class="carousel-dot" type="button" data-dot="2" aria-label="Slide 3"></button>
+            <button class="carousel-dot" type="button" data-dot="3" aria-label="Slide 4"></button>
+            <button class="carousel-dot" type="button" data-dot="4" aria-label="Slide 5"></button>
+            <button class="carousel-dot" type="button" data-dot="5" aria-label="Slide 6"></button>
+            <button class="carousel-dot" type="button" data-dot="6" aria-label="Slide 7"></button>
+          </div>
+      
+          <div class="carousel-stage">
+            <!-- 1) 3D Main Menu -->
+            <div class="carousel-slide is-active">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-3d-main-menu.png" alt="Cargo Dash 3D main menu screen" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                3D Main Menu
+                <small>Alternate 3D menu style with the full navigation: Play, How to Play, Settings, and Quit.</small>
+              </div>
+            </div>
+      
+            <!-- 2) 2D Main Menu -->
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-2d-main-menu.jpg" alt="Cargo Dash 2D main menu screen" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                2D Main Menu
+                <small>Retro pixel-art menu variant — switch menu styles by clicking the protagonist on the main menu.</small>
+              </div>
+            </div>
+      
+            <!-- 3) 3D Level Select -->
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-3d-level-select.png" alt="Cargo Dash level select screen in 3D menu" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Level Select (3D)
+                <small>Choose progressive 2D levels, the Night Shift challenge, or the 3D prototype level.</small>
+              </div>
+            </div>
+      
+            <!-- 4) Settings -->
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-settings.png" alt="Cargo Dash settings screen with audio sliders" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Settings Panel
+                <small>Simple and efficient audio controls (master / music / sound / ambient) plus a mute option.</small>
+              </div>
+            </div>
+      
+            <!-- 5) Shift briefing -->
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-shift-briefing.png" alt="Cargo Dash shift details pre-level info screen" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                Shift Briefing
+                <small>Pre-level info card showing shift duration, cargo types, and backlog limit to set expectations quickly.</small>
+              </div>
+            </div>
+      
+            <!-- 6) 2D gameplay -->
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-2d-gameplay.jpg" alt="Cargo Dash 2D gameplay screen showing score, combo, timer, and backlog" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                2D Gameplay
+                <small>Deliver labelled cargo, build combos, and keep backlog under control while hazards disrupt your route.</small>
+              </div>
+            </div>
+      
+            <!-- 7) 3D gameplay -->
+            <div class="carousel-slide">
+              <div class="carousel-media">
+                <img src="./assets/gallery/cargo-3d-gameplay.jpg" alt="Cargo Dash 3D prototype gameplay screen" loading="lazy" />
+              </div>
+              <div class="carousel-caption">
+                3D Prototype Gameplay
+                <small>A 3D prototype of the delivery loop (alpha) with HUD guidance to support navigation and readability.</small>
+              </div>
+            </div>
+          </div>
+      
+          <button class="carousel-btn prev" type="button" data-prev aria-label="Previous slide">‹</button>
+          <button class="carousel-btn next" type="button" data-next aria-label="Next slide">›</button>
+        </div>
+      </section>
+
+      <section id="overview">
+        <div class="section-heading">
+          <div class="section-label">Overview</div>
+          <h2 class="section-title">What it is</h2>
+          <p class="section-desc">
+            Cargo Dash is a chaotic factory-dispatcher game where you keep production flowing:
+            pick up cargo from generators, match labels to receiving ports, and prevent backlog from hitting the limit.
+            Hazards (water leaks, drones, lockdown walls) constantly disrupt movement and routing, turning every delivery into a fast
+            risk–reward decision under time pressure.
+          </p>
+        </div>
+      
+        <div class="two-col">
+          <div class="content-card">
+            <h3 class="project-title" style="margin-bottom: 0.35rem;">Project Summary</h3>
+            <p class="project-summary">
+              Built in ~6 weeks by a 4-person team, Cargo Dash focuses on a readable “pressure loop”:
+              deliver correctly to score and build combos while keeping backlog under control. Difficulty ramps by layering disruptive
+              events and special cargo rules, and the experience expands from 2D levels into a Night Shift challenge and a 3D prototype
+              (plus a 3D main menu) to demonstrate the same core loop in a different spatial context.
+            </p>
+          </div>
+      
+          <div class="content-card">
+            <h3 class="project-title" style="margin-bottom: 0.35rem;">My Contribution</h3>
+      
+            <h4 class="project-title" style="margin: 0.6rem 0 0.35rem; font-size: 0.98rem;">Responsibilities (Role)</h4>
+            <ul class="bullets">
+              <li>• <strong>Project Manager (team of 4)</strong>: defined scope, milestones, task allocation, and delivery priorities.</li>
+              <li>• <strong>Early Game Design Owner</strong>: created the initial concept, core loop, and progression plan.</li>
+              <li>• <strong>Quality Lead</strong>: drove playtesting focus, bug triage, and iteration planning (game version improvements).</li>
+              <li>• <strong>Gameplay &amp; Systems Programmer</strong>: implemented and integrated core gameplay systems (player states, cargo rules, events, night shift mode), plus iterative tuning and bug fixes across most scripts.</li>
+              <li>• <strong>UI/Art Support (indirect)</strong>: provided actionable feedback, balance notes, and usability improvements to the UI/art pipeline.</li>
+            </ul>
+      
+            <h4 class="project-title" style="margin: 0.8rem 0 0.35rem; font-size: 0.98rem;">Hands-on Contributions (What I Built)</h4>
+            <ul class="bullets">
+              <li>• Implemented the <strong>game prototype</strong> and established the <strong>core gameplay loop</strong> (spawn → carry → match → deliver → score/backlog pressure).</li>
+              <li>• Built the <strong>player state system</strong> (status changes, debuffs/buffs, and interactions with hazards).</li>
+              <li>• Designed and implemented the <strong>cargo system</strong> (rules, behaviours, and how special cargo types affect decision-making).</li>
+              <li>• Developed the <strong>event system</strong> (hazard spawning/logic such as leaks, drones, and lockdown walls) and tuned difficulty escalation.</li>
+              <li>• Implemented the <strong>Night Shift level</strong> (challenge variant) and contributed to multi-level progression.</li>
+              <li>• Built a <strong>developer command system</strong> for testing/debugging and faster iteration during review cycles.</li>
+              <li>• Created the <strong>3D level prototype</strong> and <strong>optimized the 3D main menu</strong> to showcase the loop in 3D space.</li>
+              <li>• Contributed across most gameplay scripts (systems integration, fixes, and polish), while coordinating QA feedback into shippable changes.</li>
+              <li>• Authored and iterated <strong>player-facing copy</strong>: tutorial/level guide text, UI prompts, and system messages—aligned with playtest feedback.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      
+
+      <section id="highlights">
+        <div class="section-heading">
+          <div class="section-label">Highlights</div>
+          <h2 class="section-title">What’s worth noticing</h2>
+          <p class="section-desc">
+            Concrete systems and design decisions that make Cargo Dash readable under chaos — pressure loop, event variety,
+            and the way small rules (carry limit, LIFO, special cargo) create strategy.
+          </p>
+        </div>
+      
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Key outcomes</h3>
+      
+          <ul class="bullets">
+            <li>• <strong>Readable pressure loop</strong>: backlog reaching the limit triggers a failure countdown, forcing fast prioritisation under time pressure.</li>
+            <li>• <strong>Stack strategy</strong>: carry up to <strong>3</strong> cargos and submit in <strong>LIFO</strong> order — batching matching items becomes a deliberate scoring tactic.</li>
+            <li>• <strong>Hazards reshape routing</strong>: water leaks, drones, and lockdown walls interrupt movement and block access, turning “best routes” into risk–reward choices.</li>
+            <li>• <strong>Special cargo rules</strong>: fragile / elastic / mystery / universal cargo types change how safe and efficient a delivery is, adding variety without changing controls.</li>
+            <li>• <strong>Progressive 2D level design + extra 3D prototype</strong>: multiple 2D levels introduce mechanics and pressure gradually, with an additional 3D level prototype to showcase the loop in 3D space.</li>
+            <li>• <strong>Juice & feedback in 2D</strong>: carefully tuned animations, hit/delivery feedback, and readable UI cues, backed by cohesive music and sound effects.</li>
+            <li>• <strong>Simple, effective settings</strong>: a lightweight settings page with clear audio controls (master/music/SFX/ambient) so players can tune volume quickly.</li>
+            <li>• <strong>Two menu styles (2D + 3D)</strong>: both 2D and 3D main menus are available, and players can switch styles by clicking the protagonist on screen.</li>
+          </ul>
+        </div>
+      
+        <div class="content-card" style="margin-top: 1rem;">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Engineering decisions</h3>
+      
+          <ul class="bullets">
+            <li>• <strong>System-first scripting</strong>: core loop logic, player states, cargo rules, and events were built as modular systems to support fast iteration across levels.</li>
+            <li>• <strong>Event orchestration</strong>: hazards are driven by a controllable event layer (spawn rules + tuning) so difficulty scales without feeling random or unfair.</li>
+            <li>• <strong>Object pooling for spawning</strong>: applied pooling to cargo and frequently spawned objects to reduce instantiation spikes and stabilise runtime performance.</li>
+            <li>• <strong>Web-focused performance tuning</strong>: implemented targeted optimisation practices (spawn control, effect budgeting, and safe fallbacks) to keep the itch.io web build smooth and stable.</li>
+            <li>• <strong>Developer command tooling</strong>: added a lightweight dev command system to accelerate testing, reproduce issues, and unblock review builds.</li>
+            <li>• <strong>3D menu + level iteration</strong>: optimised the 3D main menu flow and built a 3D level prototype to validate navigation/readability in 3D space.</li>
+            <li>• <strong>QA-driven polish</strong>: playtesting feedback translated into targeted fixes (stability, readability, onboarding text, and usability adjustments) for a demo-ready build.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="tech">
+        <div class="section-head">
+          <div class="section-eyebrow">BREAKDOWN</div>
+          <h2 class="section-title">Gameplay · Systems · SDG 8</h2>
+          <p class="section-desc">
+            A player-first breakdown: understand the core loop in 20 seconds, then expand system details only if you want them.
+          </p>
+        </div>
+      
+        <!-- 1) Core gameplay (always visible) -->
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">1) Core gameplay</h3>
+      
+          <p class="project-summary">
+            You are a factory dispatcher under pressure. Cargo spawns from generators — you carry it to the correct receiving port
+            by matching labels, while hazards constantly disrupt movement and routing.
+          </p>
+      
+          <ul class="bullets">
+            <li>• <strong>Goal</strong>: within a single shift (before the timer ends), deliver correctly to gain score/combos and keep backlog under the limit.</li>
+            <li>• <strong>Loop</strong>: spawn → pick up → carry (up to 3) → match label → submit → repeat under rising pressure.</li>
+            <li>• <strong>Failure pressure</strong>: when backlog hits the limit, a countdown begins — clear it in time or fail the run.</li>
+          </ul>
+
+        </div>
+      
+        <!-- 2) Systems (overview + collapsible detail cards) -->
+        <div class="content-card" style="margin-top: 1rem;">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">2) Systems overview</h3>
+          <p class="project-summary">
+            Cargo Dash is built from a small set of interacting systems. The summaries below are expandable to keep the page readable.
+          </p>
+      
+          <!-- Collapsible system cards -->
+          <details class="deepdive" id="systems-dive">
+            <summary>
+              <span>Expand system details</span>
+              <span style="color: rgba(148,163,184,0.9); font-weight: 600;">
+                Player · Cargo · Events · Levels · UI/Audio · Tools · Performance
+              </span>
+            </summary>
+      
+            <div class="deepdive-body">
+              <!-- System card: Core loop & scoring -->
+              <details class="dd-item" id="sys-loop">
+                <summary>
+                  <span class="dd-title">Core loop & scoring</span>
+                  <span class="dd-meta">deliver · combo · backlog pressure</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    Cargo Dash revolves around fast deliveries under escalating pressure: pick up cargo, match it to the correct receiving port,
+                    and keep the backlog under the stack limit. If backlog exceeds the limit, a 10-second failure countdown starts.
+                  </p>
+            
+                  <ul class="bullets">
+                    <li>• <strong>Base score</strong>: each correct cargo delivery gives <strong>10</strong> points.</li>
+                    <li>• <strong>Streak bonus</strong>: every 3 consecutive correct deliveries grants +5 extra (e.g., 1–3: 10 pts, 4–6: 15 pts, 7–9: 20 pts per cargo).</li>
+                    <li>• <strong>Simultaneous delivery bonus</strong>: each cargo delivered together gains an extra <strong>+5</strong>.</li>
+                    <li>• <strong>Wrong delivery penalty</strong>: <strong>-30</strong> points, and the receiving port will be temporarily closed.</li>
+                    <li>• <strong>Port closure scaling</strong>: first closure lasts <strong>5s</strong>, and each subsequent closure increases by <strong>+3s</strong>.</li>
+                  </ul>
+            
+                  <ul class="bullets" style="margin-top: 0.65rem;">
+                    <li>• <strong>Failure countdown</strong>: 10 seconds (triggered when backlog exceeds stack limit).</li>
+                    <li>• <strong>Level timers</strong>: Level 1: 90s · Level 2: 120s · Level 3: 180s · Level 4 (Night Shift): 180s · 3D Level: 90s.</li>
+                  </ul>
+                </div>
+              </details>
+            
+              <!-- System card: Player state -->
+              <details class="dd-item" id="sys-player">
+                <summary>
+                  <span class="dd-title">Player status system</span>
+                  <span class="dd-meta">slip · slowed · stunned · hit</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    Hazards and environment effects drive clear player state changes, ensuring every disruption is readable and consistent.
+                  </p>
+            
+                  <ul class="bullets">
+                    <li>• <strong>Slowed</strong>: movement speed reduced to <strong>70%</strong> of the original speed.</li>
+                    <li>• <strong>Slip</strong>: player slides forward uncontrollably (typically after staying in water for a short duration).</li>
+                    <li>• <strong>Stunned</strong>: player temporarily cannot control the character, but can still be affected by other hazards.</li>
+                    <li>• <strong>Hit</strong>: after being hit by a drone/helicopter, player is launched briefly into the air and loses control during that moment.</li>
+                  </ul>
+                </div>
+              </details>
+            
+              <!-- System card: Cargo system -->
+              <details class="dd-item" id="sys-cargo">
+                <summary>
+                  <span class="dd-title">Cargo system</span>
+                  <span class="dd-meta">common · elastic · fragile · fuzzy · universal</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    Cargo types introduce variety through rules, not controls—each type changes risk, handling, or information clarity.
+                  </p>
+            
+                  <ul class="bullets">
+                    <li>• <strong>Common</strong>: standard cargo with no extra difficulty.</li>
+                    <li>• <strong>Elasticity</strong>: bouncier packaging allows cargo to be thrown farther and stay in motion longer when produced or discarded.</li>
+                    <li>• <strong>Frangibility (Fragile)</strong>: fragile cargo breaks and disappears when dropped; the backlog count <strong>permanently increases by +1</strong>.</li>
+                    <li>• <strong>Fuzziness</strong>: the first time it’s picked up, its category label becomes hidden—players can no longer visually identify its type.</li>
+                    <li>• <strong>Universality</strong>: can be submitted to <strong>any</strong> receiving port; can also be submitted together with any cargo to earn reward points.</li>
+                  </ul>
+                </div>
+              </details>
+            
+              <!-- System card: Hazard / event system -->
+              <details class="dd-item" id="sys-events">
+                <summary>
+                  <span class="dd-title">Hazard (event) system</span>
+                  <span class="dd-meta">water leakage · bird attack · emergency lockdown</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    Hazards are designed to disrupt routing and tempo—forcing re-planning and recovery under time and backlog pressure.
+                  </p>
+            
+                  <ul class="bullets">
+                    <li>• <strong>Water Leakage</strong>: droplets fall from the ceiling and create a water pool on impact.
+                      Getting hit by a droplet slows the player; staying in the water pool for <strong>&gt; 0.35s</strong> triggers a slip forward uncontrollably.</li>
+                    <li>• <strong>Bird Attack</strong>: a helicopter/drone that has lost control flies through the scene; on hit, the player is knocked into the air.</li>
+                    <li>• <strong>Emergency Lockdown</strong>: a large isolation wall drops quickly from the ceiling.
+                      If hit by the falling wall, the player is stunned for a while and thrown with a strong projectile motion; controls are disabled during the stun.</li>
+                  </ul>
+                </div>
+              </details>
+            
+              <!-- System card: Level generation & scheduling -->
+              <details class="dd-item" id="sys-levelgen">
+                <summary>
+                  <span class="dd-title">Level generation & scheduling</span>
+                  <span class="dd-meta">timeline generator · event scheduler · pooling-aware spawn</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    Levels are driven by a seeded timeline that schedules cargo spawns and hazards, then executed by an event scheduler during gameplay.
+                  </p>
+            
+                  <ul class="bullets">
+                    <li>• <strong>Timeline Generator</strong>: given a random seed, generates events with timestamps, event names, and associated parameters.
+                      Events are stored in a list and sorted by timestamp.</li>
+                    <li>• <strong>Event Scheduler</strong>: reads the timeline list and triggers actions:
+                      <ul class="bullets" style="margin-top: 0.35rem;">
+                        <li>• When event is <strong>“spawn cargo”</strong>: calls cargo spawner, pulls one cargo from the pool, and applies an initial velocity.</li>
+                        <li>• If the pool is empty: the pool automatically generates more cargos.</li>
+                        <li>• When event matches a <strong>hazard</strong>: looks up the event in the event pool and executes the hazard logic.</li>
+                      </ul>
+                    </li>
+                  </ul>
+                </div>
+              </details>
+            
+              <!-- System card: Pickup system -->
+              <details class="dd-item" id="sys-pickup">
+                <summary>
+                  <span class="dd-title">Buff / pickup system</span>
+                  <span class="dd-meta">boost · strong · supportive pickups</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    A buff system adds helpful pickups into the scene to support recovery and tempo.
+                    These pickups spawn during gameplay and provide time-limited advantages.
+                  </p>
+
+                  <ul class="bullets">
+                    <li>• <strong>Boost</strong>: increases the player’s movement speed for a certain period of time.</li>
+                    <li>• <strong>Strong</strong>: for a certain period, the player becomes immune to deceleration and slipping,
+                      and will destroy drones on collision.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <!-- System card: Compass HUD (3D) -->
+              <details class="dd-item" id="sys-compass">
+                <summary>
+                  <span class="dd-title">Compass system (3D level HUD)</span>
+                  <span class="dd-meta">navigation aid · spawner/receivers</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    The 3D level includes a compass HUD to reduce navigation confusion and keep the delivery loop readable in 3D space.
+                  </p>
+
+                  <ul class="bullets">
+                    <li>• Player has a “bubble” area around them with <strong>three arrows</strong>.</li>
+                    <li>• One arrow points to the <strong>cargo spawner</strong>.</li>
+                    <li>• The other two arrows point to the <strong>two cargo receivers</strong>.</li>
+                    <li>• This guides players on where to fetch cargo and where to deliver for score.</li>
+                  </ul>
+                </div>
+              </details>
+
+              <!-- System card: Developer tools (with nested codes) -->
+              <details class="dd-item" id="sys-devtools">
+                <summary>
+                  <span class="dd-title">Developer tools</span>
+                  <span class="dd-meta">dev console · test shortcuts · faster QA</span>
+                </summary>
+                <div class="dd-body">
+                  <p class="project-summary">
+                    A lightweight developer console was built to speed up testing, reproduce issues, and unblock iteration during review cycles.
+                  </p>
+
+                  <ul class="bullets">
+                    <li>• <strong>Open dev input</strong>: press <strong>~</strong> (tilde) to open the developer code input box.</li>
+                    <li>• Enter a command and confirm to apply it immediately in the build.</li>
+                  </ul>
+
+                  <!-- Nested fold for the actual codes -->
+                  <details style="margin-top: 0.75rem;">
+                    <summary style="cursor: pointer; color: rgba(229,231,235,0.92); font-weight: 700;">
+                      Show developer codes
+                    </summary>
+
+                    <ul class="bullets" style="margin-top: 0.65rem;">
+                      <li>• <strong>whosyourdaddy on</strong>: enable/unlock all levels.</li>
+                      <li>• <strong>whosyourdaddy off</strong>: withdraw/disable the effect of “whosyourdaddy on”.</li>
+                      <li>• <strong>witness</strong>: jump directly to the final credits scene.</li>
+                    </ul>
+                  </details>
+                </div>
+              </details>
+            </div> <!-- /.deepdive-body -->
+
+          </details> <!-- /#systems-dive -->
+        </div> <!-- /Systems overview card -->
+
+        <!-- 3) SDG 8 connection (independent card) -->
+        <div class="content-card" style="margin-top: 1rem;">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">3) Connection to UN SDG 8</h3>
+
+          <p class="project-summary">
+            This game design places players in the role of a factory dispatcher, responsible for maintaining the smooth flow of cargo
+            transportation in a complex and unpredictable production environment. Players must respond to accidents and unexpected events
+            (such as equipment failures, blockages, or environmental disturbances) to prevent delays or backlog. Through these mechanics,
+            the game not only offers strategic and operational challenges but also highlights the importance of occupational safety,
+            production efficiency, and decent working conditions.
+          </p>
+
+          <p class="project-summary" style="margin-top: 0.65rem;">
+            The concept directly aligns with the United Nations Sustainable Development Goal 8: Decent Work and Economic Growth in several ways:
+          </p>
+
+          <ul class="bullets" style="margin-top: 0.65rem;">
+            <li>• <strong>1) Awareness of Occupational Health and Safety</strong>: Random incidents (accidents, lockdowns, blocked passages) force preventive and responsive strategies, reinforcing the need for safer working environments.</li>
+            <li>• <strong>2) Productivity and Efficiency Improvement</strong>: Players optimise routes, minimise mistakes, and avoid delays to maintain continuous operations—mirroring real-world productivity goals and cost reduction.</li>
+            <li>• <strong>3) Decent Labor Conditions and Fair Incentive Structures</strong>: Rewards for correct operations and penalties for mistakes model fair incentives and the consequences of structural inefficiency on output and well-being.</li>
+            <li>• <strong>4) Educational and Social Awareness Value</strong>: Beyond entertainment, the game simulates industrial challenges and encourages reflection on safe production, workplace efficiency, and worker welfare.</li>
+          </ul>
+        </div>
+      </section>
+      
+      
+
+      <section id="how-to-run">
+        <div class="section-heading">
+          <div class="section-label">How to play</div>
+          <h2 class="section-title">Controls</h2>
+          <p class="section-desc">
+            One-page control reference for the web build. For the full tutorial, open the main menu and click <strong>How to Play</strong>.
+          </p>
+        </div>
+      
+        <div class="content-card">
+          <h3 class="project-title" style="margin-bottom: 0.35rem;">Quick controls reference</h3>
+      
+          <pre class="code-block">
+      2D Controls:
+      A / Left Arrow     → move left
+      D / Right Arrow    → move right
+      Space              → jump
+      J  or  Z           → pick up
+      K  or  X           → submit
+      L  or  C           → drop
+      Esc                → pause
+      Tab                → view level guide
+      
+      3D Controls:
+      WASD               → move (up / left / down / right)
+      
+      Note: Tab is not used in the 3D gameplay.
+          </pre>
+      
+          <div class="callout" style="margin-top: 0.85rem;">
+            <strong style="color: rgba(229,231,235,0.9);">Tips:</strong>
+            Use the main menu <strong>How to Play</strong> for a detailed tutorial. You can also switch between <strong>2D</strong> and <strong>3D</strong> menus/scenes by clicking the <strong>protagonist character</strong> on the main menu.
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>© <span id="year"></span> EXIST. All rights reserved.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Lightbox (click any image to preview) -->
+<div class="lightbox" id="lightbox" aria-hidden="true">
+  <div class="lightbox-backdrop" data-close></div>
+  <div class="lightbox-content" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <img class="lightbox-img" src="" alt="" />
+  </div>
+</div>
+
+
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== Gallery carousel (auto-rotate every 5s, manual buttons & dots) =====
+    (function () {
+      const root = document.querySelector('[data-carousel]');
+      if (!root) return;
+
+      const slides = Array.from(root.querySelectorAll('.carousel-slide'));
+      const dots = Array.from(root.querySelectorAll('.carousel-dot'));
+      const prevBtn = root.querySelector('[data-prev]');
+      const nextBtn = root.querySelector('[data-next]');
+
+      let idx = 0;
+      let timer = null;
+
+      function show(i) {
+        idx = (i + slides.length) % slides.length;
+        slides.forEach((s, j) => s.classList.toggle('is-active', j === idx));
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === idx));
+      }
+
+      function restart() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => show(idx + 1), 5000);
+      }
+
+      if (prevBtn) prevBtn.addEventListener('click', () => { show(idx - 1); restart(); });
+      if (nextBtn) nextBtn.addEventListener('click', () => { show(idx + 1); restart(); });
+
+      dots.forEach((d) => {
+        d.addEventListener('click', () => {
+          const n = Number(d.getAttribute('data-dot'));
+          if (!Number.isNaN(n)) { show(n); restart(); }
+        });
+      });
+      
+
+      // Hover pause (optional)
+      root.addEventListener('mouseenter', () => { if (timer) clearInterval(timer); });
+      root.addEventListener('mouseleave', () => restart());
+
+      show(0);
+      restart();
+
+      window.addEventListener('load', () => {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+});
+    })();
+
+     // ===== Lightbox (click-to-zoom) =====
+  ;(function () {
+    const lightbox = document.getElementById('lightbox');
+    if (!lightbox) return;
+
+    const imgEl = lightbox.querySelector('.lightbox-img');
+    const closeBtn = lightbox.querySelector('.lightbox-close');
+    const backdrop = lightbox.querySelector('[data-close]');
+
+    let previousOverflow = '';
+
+    function openLightbox(src, alt) {
+      if (!src) return;
+
+      imgEl.src = src;
+      imgEl.alt = alt || 'Image preview';
+
+      previousOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+
+      closeBtn.focus({ preventScroll: true });
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains('is-open')) return;
+
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+
+      imgEl.src = '';
+      imgEl.alt = '';
+
+      document.body.style.overflow = previousOverflow || '';
+    }
+
+    // Bind: all images (opt-out with data-no-lightbox)
+    document.querySelectorAll('img').forEach((img) => {
+      if (img.closest('#lightbox')) return;
+      if (img.hasAttribute('data-no-lightbox')) return;
+
+      img.classList.add('is-zoomable');
+      img.addEventListener('click', (e) => {
+        e.preventDefault();
+        openLightbox(img.getAttribute('src'), img.getAttribute('alt'));
+      });
+    });
+
+    closeBtn.addEventListener('click', closeLightbox);
+    backdrop.addEventListener('click', closeLightbox);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+  </script>
+
+</body>
+</html>
