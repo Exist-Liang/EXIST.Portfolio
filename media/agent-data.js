@@ -1,0 +1,1 @@
+window.agentStudy={"experts":8,"times":[26.1333,32.2167],"legal":34,"choices":[4.386284,4.814014],"reference":48.4,"options":[48.05,52.8167,58.8833],"originalCheck":47.5,"without":47.5,"with":47.15};
